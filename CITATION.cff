@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this manuscript, solver, or verification suite, please cite it as below."
+message: "If you use this manuscript or verification suite, please cite it as below."
 authors:
   - family-names: "Andersen"
     given-names: "David E."
-title: "Width-Independent Markov Automata for Lychrel Gadgets"
+title: "Block-Gram Energy Quantization for Fuglede's Conjecture"
 version: v1.0.0
-doi: 10.5281/zenodo.23468033
+doi: 10.5281/zenodo.25637946
 date-released: 2026-12-25
+url: "https://github.com/davidx/block-gram-fuglede"
+repository-code: "https://github.com/davidx/block-gram-fuglede"
 license: MIT
-url: "https://github.com/davidx/lychrel-markov-automata"
-repository-code: "https://github.com/davidx/lychrel-markov-automata"
