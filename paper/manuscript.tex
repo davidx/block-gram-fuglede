@@ -1,0 +1,430 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\newtheorem{conjecture}[proposition]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\wh}[1]{\widehat{#1}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+\newcommand{\ol}[1]{\overline{#1}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\blockdiag}{blockdiag}
+\DeclareMathOperator{\ImOp}{Im}
+\DeclareMathOperator{\expGrp}{exp}
+\DeclareMathOperator{\spanOp}{span}
+
+\title[Block-Gram Quantization and Odd-Cardinality $2$-Power Elimination]{Block-Gram Energy Quantization, Odd-Cardinality $2$-Power Coordinate Elimination, and Fuglede's Conjecture on $\mathbb{Z}_{p^n 2^a m}$}
+
+\author{David E. Andersen}
+
+\date{December 2026}
+\subjclass[2020]{42A75, 20K01, 11B75, 43A40}
+\keywords{Fuglede's conjecture, finite cyclic groups, spectral sets, tiling, cyclotomic polynomials, block-Gram matrices, coordinate elimination}
+
+\begin{document}
+
+\begin{abstract}
+We study fiber decompositions and coordinate elimination for spectral pairs in finite abelian and cyclic product groups $H \times \Z_P$ and $\Z_{b_0} \times \Z_{2^a}$, with applications to Fuglede's conjecture on $\Z_{p^n 2^a m}$. First, for an odd prime $P \nmid \expGrp(H)$ and an $m$-point spectral pair $(A,\Lambda)$ in $H \times \Z_P$ with $m = P m_0$, we establish an orthogonal splitting $\C^m = V_1 \oplus V_0$ ($V_0 = \ker B$) of the off-diagonal block-Gram matrix $B$, proving that $\|B\|_F^2 = P(P-1)m_0^2 r_1$ is quantized by $r_1 \in \{0,\dots,m_0\}$ and that the fiber sizes satisfy $|A_i|\,|\Lambda_j| = m_0(r_1 + P s_{i,j})$. While $V_0 = \{0\}$ holds universally on $\Z_{p^a} \times \Z_P$ and for $m = 6$ ($P = 3$), we construct sharp non-cyclic counterexamples with $V_0 \ne \{0\}$ at $m = 12$ in $\Z_4^8 \times \Z_3$ and $m = 24$ in $\Z_2^{16} \times \Z_3$.
+
+Second, we address the $P = 2$ coordinate-elimination problem of Tan and Zhang. Unlike odd primes, where unused coordinate elimination holds over every finite abelian group, we construct an explicit $9$-point spectral pair in $\Z_3^5 \times \Z_2$ whose projections onto $\Z_3^5$ are injective and individually spectral yet fail joint orthogonality, proving that cyclicity is strictly required at $P = 2$. On cyclic groups, we prove unconditional odd-cardinality $\Z_{2^a}$-elimination for $\Z_{p^n} \times \Z_{2^a} \to \Z_{p^n}$, saturated extensions $\Z_{q^n} \times \Z_s \times \Z_{2^a} \to \Z_{q^n} \times \Z_s$ ($k = s$), and $\Z_{pq} \times \Z_{2^a} \to \Z_{pq}$. Consequently, we remove Uyar's $2^{v_2(t)} < p$ condition in $\Z_{p^n t}$ at sizes $k = p^v$, lower Uyar's $q = 2$ threshold on $\Z_{p^n 2^a m}$ from $p > 2^a$ to $p > 2^{a-1}$ across all even and nearly all odd sizes (unlocking $\Z_{3^n \cdot 4 \cdot m}$, $\Z_{5^n \cdot 8 \cdot m}$, $\Z_{7^n \cdot 8 \cdot m}$, $\Z_{11^n \cdot 16 \cdot m}$), and prove Fuglede's conjecture unconditionally on $\Z_{p^n 2^a m}$ whenever $p > 2^{a-1}$ and the prime factors $P_1 < \dots < P_\ell$ of $m$ satisfy $P_r > (p^n + p^{n-1})\prod_{t<r} P_t - 2$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Background and literature context}
+Let $G$ be a finite abelian group with dual group $\wh{G}$. A nonempty subset $A \subseteq G$ of size $k = |A|$ is \emph{spectral} if there exists $\Lambda \subseteq \wh{G}$ of size $|\Lambda| = k$ such that the normalized character matrix $k^{-1/2}(\chi(a))_{a \in A,\, \chi \in \Lambda}$ is unitary; we call $\Lambda$ a \emph{spectrum} of $A$ and $(A,\Lambda)$ a \emph{spectral pair}. We say that $A$ \emph{tiles} $G$ by translations, written $A \oplus T = G$, if every element of $G$ has a unique representation $a + t$ with $a \in A$ and $t \in T$.
+
+The discrete formulation of Fuglede's conjecture \cite{Fug74} asserts that $A \subseteq G$ is spectral if and only if $A$ tiles $G$. Although both implications fail in finite abelian groups of high rank \cite{Tao04,FMM06,FR06,KM06,FS20}, no counterexample is known in any finite cyclic group $\Z_N = \Z/N\Z$. By Dutkay and Lai \cite{DL14} together with the rationality theorem of Fu and Song \cite{FS26}, the measurable conjecture on $\R$ is equivalent in both directions to the discrete conjecture across all cyclic groups $\Z_N$. On the tiling-to-spectral side, Coven and Meyerowitz \cite{CM99} introduced the cyclotomic conditions $(T1)$ and $(T2)$, {\L}aba \cite{Lab02} proved that $(T1)$ and $(T2)$ imply spectrality, Malikiosis \cite{Mal22} established $(T1)$ and $(T2)$ for tiles of $\Z_{p_1^n p_2 \cdots p_r}$, and recent preprints of Li et al.\ \cite{LMM26} and Prajapati \cite{Pra26} prove $(T2)$ for all finite integer tiles, settling the tiling-to-spectral direction on every $\Z_N$.
+
+In the spectral-to-tiling direction, following results for $\Z_{p^n}$ \cite{Lab02}, $\Z_{p^n q}$ \cite{MK17}, $\Z_{pqr}$ \cite{Shi19}, $\Z_{p^n q^2}$ \cite{KMSV20}, $\Z_{pqrs}$ \cite{KMSV22}, $\Z_{p^n qr}$ \cite{Zha24}, and large-prime extensions \cite{FKMS26,Som26}, three late-2026 works established the current frontier:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+    \item \emph{Tan and Zhang \cite{TZ26} (square-free $\Z_N$):} Proved Fuglede's conjecture for every square-free cyclic group $\Z_N$ via \emph{odd prime-coordinate elimination}: if $P$ is an odd prime with $P \nmid n m$, any $m$-point spectral pair in $\Z_n \times \Z_P$ projects injectively on both sides to a spectral pair in $\Z_n$ \cite[Theorem~2.3]{TZ26}, and more generally $H \times \Z_P \to H$ for any finite abelian group $H$ with $P \nmid \expGrp(H) m$ \cite[Corollary~2.4]{TZ26}. As observed in \cite[Remark~2.5]{TZ26}, their block-matrix relation $P(B^2)_{i,i'} = m(P-2)B_{i,i'}$ vanishes identically at $P = 2$, leaving $P = 2$ coordinate elimination open.
+    \item \emph{Song and Wang \cite{SW26} (two prime powers $\Z_{p^a q^b}$):} Proved Fuglede's conjecture unconditionally on $\Z_{p^a q^b}$ for all distinct primes $p,q$ and all $a,b \ge 1$ by combining Malikiosis's minimal-counterexample root relations with weighted character projections.
+    \item \emph{Uyar \cite{Uya26} ($\Z_{p^n m}$ and $\Z_{p^n q^a m}$):} Extended odd prime elimination to unused \emph{odd prime powers} ($\Z_{p^n} \times \Z_b \to \Z_b$ for odd $p \nmid bk$), establishing Fuglede's conjecture with explicit spectrum-determined complements on $\Z_{p^n m}$ for square-free $m$ coprime to $p$ \cite[Theorem~A]{Uya26}, on $\Z_{p^n s t}$ at size $k = p^v s$ provided $2^{v_2(t)} < p$ \cite[Theorem~B]{Uya26}, and on $\Z_{p^n q^a m}$ ($p$ odd, $m$ square-free coprime to $pq$) under the prime-size dominance
+    \begin{equation}\label{eq:uyar-bound}
+        p > \gcd(2,m)\, q^{a-1} \quad (q \text{ odd}), \qquad\text{or}\qquad p > 2^a \quad (q = 2)
+    \end{equation}
+    \cite[Theorem~C]{Uya26}.
+\end{enumerate}
+
+At $q = 2$ with odd square-free $m$, Uyar's Theorem~C required $p > 2^a$ rather than $p > 2^{a-1}$ specifically because an unused dyadic factor $\Z_{2^a}$ could not be deleted when the spectral cardinality $k$ is odd. Consequently, \eqref{eq:uyar-bound} excluded the families $\Z_{3^n \cdot 4 \cdot m}$ ($3 \not> 4$), $\Z_{5^n \cdot 8 \cdot m}$ ($5 \not> 8$), $\Z_{7^n \cdot 8 \cdot m}$ ($7 \not> 8$), and $\Z_{11^n \cdot 16 \cdot m}$ ($11 \not> 16$). Simultaneously, whenever an odd prime cofactor $P \mid m$ divides the cardinality ($m = |A| = P m_0$), the cross-fiber Gram operator $B$ no longer vanishes, and its kernel $V_0 = \ker(B)$ governs whether $(A,\Lambda)$ splits into $P$ spectral fiber pairs in the base group.
+
+\subsection{Main results}
+Fix an odd prime $P \ge 3$ and a finite abelian group $H$ with $\gcd(P, \expGrp(H)) = 1$. Let $(A,\Lambda)$ be an $m$-point spectral pair in $H \times \Z_P$ under the product pairing $\chi_{(u,j)}(x,i) = \chi_u(x)\zeta_P^{ij}$ ($\zeta_d := e^{2\pi i/d}$), with $m = P m_0$. Partition $A = \bigsqcup_{i=0}^{P-1} (A_i \times \{i\})$ and $\Lambda = \bigsqcup_{j=0}^{P-1} (\Lambda_j \times \{j\})$, let $W_{i,j} = (\chi_u(x))_{x \in A_i,\, u \in \Lambda_j}$ be the stripped $H$-character block, and set $M_{i,j} = W_{i,j}W_{i,j}^*$, $D_j = \diag(M_{0,j},\dots,M_{P-1,j})$, and $G_j = W_{\bullet,j}W_{\bullet,j}^* = D_j + B$, where $B_{i,i'} = W_{i,j}W_{i',j}^*$ ($i \ne i'$) is independent of $j$.
+
+\begin{theorem}[Block-Gram energy quantization]\label{thm:1}
+Let $P \ge 3$ be an odd prime, let $H$ be a finite abelian group with $\gcd(P,\expGrp(H)) = 1$, and let $(A,\Lambda)$ be an $m$-point spectral pair in $H \times \Z_P$ with $m = P m_0$. Set $\Delta := \blockdiag(B^2) = \diag(\Delta_0,\dots,\Delta_{P-1})$. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item \emph{Spectral gap:} For every $0 \le j < P$, $m D_j - D_j^2 = \Delta$, and $D_j$ has no eigenvalues in $[m/2, m)$.
+    \item \emph{Orthogonal splitting and Frobenius quantization:} Put $V_0 := \ker(B) = \ker(\Delta) = \bigoplus_{i=0}^{P-1} V_{i,0}$ and $V_1 := \ker(B)^\perp = \bigoplus_{i=0}^{P-1} V_{i,1}$, where $V_{i,0} = \ker(\Delta_i)$ and $V_{i,1} = \ImOp(\Delta_i) \subseteq \C^{A_i}$. There exists $r_1 \in \{0,1,\dots,m_0\}$ such that $\dim V_{i,1} = r_1$ for all $0 \le i < P$, $D_j|_{V_1} = m_0 I_{V_1}$ for all $0 \le j < P$, $\Delta|_{V_1} = (P-1)m_0^2 I_{V_1}$, and
+    \begin{equation}\label{eq:frob-quant}
+        \dim V_1 = P r_1, \qquad \dim V_0 = P(m_0 - r_1), \qquad \|B\|_F^2 = P(P-1) m_0^2 r_1.
+    \end{equation}
+    On each $V_{i,0}$, the operators $Q_{i,j} := \frac{1}{P m_0} M_{i,j}|_{V_{i,0}}$ ($0 \le j < P$) are mutually orthogonal projections of integer ranks $s_{i,j} \in \Z_{\ge 0}$ summing to $I_{V_{i,0}}$.
+    \item \emph{Fiber-size Diophantine rank system:} Dualizing to $\wt{V}_0 \oplus \wt{V}_1 = \C^\Lambda$ gives $\dim \wt{V}_{j,1} = r_1$ and $\rank(\wt{Q}_{i,j}) = s_{i,j}$ for all $i,j \in \Z_P$, with
+    \begin{equation}\label{eq:diophantine}
+        |A_i|\,|\Lambda_j| = m_0(r_1 + P s_{i,j}), \qquad \sum_{j=0}^{P-1} s_{i,j} = |A_i| - r_1, \qquad \sum_{i=0}^{P-1} s_{i,j} = |\Lambda_j| - r_1.
+    \end{equation}
+    In particular, $V_0 = \{0\}$ ($r_1 = m_0$) if and only if $|A_i| = |\Lambda_j| = m_0$ and every $(A_i,\Lambda_j)$ is an $m_0$-point spectral pair in $H$.
+    \item \emph{Disjoint-support localization:} Every vector in $V_{i,0}$ vanishes on $\{x \in A_i : \mu_A(x) \ge 2\}$ ($\mu_A(x) := |\{i' : x \in A_{i'}\}|$), and every vector in $\wt{V}_{j,0}$ vanishes on $\{u \in \Lambda_j : \mu_\Lambda(u) \ge 2\}$. Whenever $V_0 \ne \{0\}$ ($r_1 < m_0$), Plancherel's identity on $H$ forces $P m_0 = m \le |H|$.
+\end{enumerate}
+\end{theorem}
+
+Our next two theorems delineate where $V_0 = \{0\}$ holds unconditionally and exhibit sharp non-cyclic counterexamples at $P = 3$.
+
+\begin{theorem}[Sharp non-cyclic kernel threshold at $P = 3$]\label{thm:2}
+Let $H$ be a finite abelian group with $3 \nmid \expGrp(H)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item At $m = 6$ ($P = 3, m_0 = 2$), every $6$-point spectral pair in $H \times \Z_3$ satisfies $r_1 \in \{0, 2\}$; no spectral pair with $r_1 = 1$ exists over any such $H$.
+    \item At $m = 12$ ($P = 3, m_0 = 4$, the smallest multiple of $3$ with $m_0 > 2$ and $3 \nmid m_0$), there exists an explicit $12$-point spectral pair in $\Z_4^8 \times \Z_3$ with $|A_i| = (4,4,4)$, $|\Lambda_j| = (8,2,2)$, $r_1 = 2 \in (0,4)$, and $\|B\|_F^2 = 192 \in (0,384)$. At $m = 24$ ($m_0 = 8$), there exists an explicit real-character spectral pair in $\Z_2^{16} \times \Z_3$ with $|A_i| = (8,8,8)$, $|\Lambda_j| = (16,4,4)$, $r_1 = 4 \in (0,8)$, and $\|B\|_F^2 = 1536 \in (0,3072)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Prime-power fiber spectrality]\label{thm:3}
+Let $p \ne P$ be distinct primes (allowing $P = 2$), $a \ge 1$, and let $(A,\Lambda)$ be an $m$-point spectral pair in $\Z_{p^a} \times \Z_P$ with $m = P m_0$. Then $\gcd(P, m_0) = 1$, $|A_i| = |\Lambda_j| = m_0$ for all $i,j \in \Z_P$, and every $(A_i,\Lambda_j)$ is an $m_0$-point spectral pair in $\Z_{p^a}$.
+\end{theorem}
+
+Turning to Tan and Zhang's open $P = 2$ elimination problem \cite[Remark~2.5]{TZ26}, Theorem~\ref{thm:4} resolves its scope across general finite abelian groups, while Theorem~\ref{thm:5} establishes unconditional odd-cardinality $\Z_{2^a}$-coordinate elimination on cyclic groups.
+
+\begin{theorem}[Non-cyclic parity obstruction at $P = 2$]\label{thm:4}
+Let $H$ be any finite abelian group of odd order $b_0$, let $a \ge 1$, and let $(A,\Lambda)$ be a $k$-point spectral pair in $H \times \Z_{2^a}$ with $k$ odd.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item \emph{Universal mod-$2$ injectivity and $k = 3$ rigidity:} Both projections $\pi_H : A \to H$ and $\pi_{\wh{H}} : \Lambda \to \wh{H}$ are injective. Moreover, when $a = 1$ and $k = 3$, $(\pi_H(A), \pi_{\wh{H}}(\Lambda))$ is always a $3$-point spectral pair in $H$.
+    \item \emph{Explicit $k = 9$ counterexample in $\Z_3^5 \times \Z_2$:} At $a = 1$ and $k = 9$, the explicit $9$-point pair $(A,\Lambda)$ in $\Z_3^5 \times \Z_2$ ($|H| = 243$ odd) given in Table~\ref{tab:z35-z2} is a spectral pair ($F F^* = 9 I_9$) whose projections $\pi_{\Z_3^5}(A)$ and $\pi_{\Z_3^5}(\Lambda)$ are injective and are each individually spectral (and tiling) in $\Z_3^5$ via $2$-dimensional $\F_3$-subspace spectra, yet $(\pi_{\Z_3^5}(A), \pi_{\Z_3^5}(\Lambda))$ fails joint orthogonality in $\Z_3^5$ with $\|B_{0,1}\|_F^2 = 54$. Thus cyclicity of the odd-order base group is strictly necessary for $P = 2$ coordinate elimination.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Cyclic dyadic coordinate elimination]\label{thm:5}
+Let $a \ge 1$ (with cyclic projections stated in product coordinates on $\Z_{b_0} \times \Z_{2^a}$; see Section~\ref{sec:prelim}).
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item \emph{Odd prime-power base:} Let $p$ be an odd prime and $n \ge 0$. For every odd $k \ge 1$ and every $k$-point spectral pair $(A,\Lambda)$ in $\Z_{p^n} \times \Z_{2^a}$, the projections of $A$ and $\Lambda$ onto $\Z_{p^n}$ are injective and form a $k$-point spectral pair in $\Z_{p^n}$.
+    \item \emph{Saturated cofactor extension:} Let $s \ge 1$ be odd, let $q$ be an odd prime with $q \nmid s$, and let $n \ge 0$. For every $s$-point spectral pair $(A,\Lambda)$ in $\Z_{q^n} \times \Z_s \times \Z_{2^a}$, the projections of $A$ and $\Lambda$ onto $\Z_{q^n} \times \Z_s$ are injective and form an $s$-point spectral pair in $\Z_{q^n} \times \Z_s$.
+    \item \emph{Two-odd-prime base:} Let $p, q$ be distinct odd primes. For every odd $k \ge 1$ and every $k$-point spectral pair $(A,\Lambda)$ in $\Z_{pq} \times \Z_{2^a}$, the projections of $A$ and $\Lambda$ onto $\Z_{pq}$ are injective and form a $k$-point spectral pair in $\Z_{pq}$.
+\end{enumerate}
+\end{theorem}
+
+Finally, combining Theorems~\ref{thm:1}, \ref{thm:4}, and~\ref{thm:5} removes Uyar's $2^{v_2(t)} < p$ condition in $\Z_{p^n t}$ at prime-power sizes $k = p^v$, lowers Uyar's Theorem~C threshold at $q = 2$ from $p > 2^a$ to $p > 2^{a-1}$ (unlocking $\Z_{3^n \cdot 4 \cdot m}$, $\Z_{5^n \cdot 8 \cdot m}$, $\Z_{7^n \cdot 8 \cdot m}$, and $\Z_{11^n \cdot 16 \cdot m}$), and closes the remaining pinned slice $k = p^v s$ across an infinite family of mixed orders $\Z_{p^n 2^a m}$. Here $C_{J_p(\Lambda)} := \{\sum_{1 \le j \le n,\, j \notin J_p(\Lambda)} c_j p^{n-j} : 0 \le c_j < p\} \subseteq \Z_{p^n}$ denotes the $p$-adic digit complement determined by the pure $p$-power zero set $J_p(\Lambda)$ of $\Lambda$ \cite{Uya26}.
+
+\begin{theorem}[Spectral-to-tiling on $\mathbb{Z}_{p^n t}$ and $\mathbb{Z}_{p^n 2^a m}$ under $p > 2^{a-1}$]\label{thm:6}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item \emph{Unrestricted $2$-power cofactor at size $p^v$:} Let $p$ be an odd prime, $0 \le v \le n$, and let $t \ge 1$ be any integer with $\gcd(p,t) = 1$ (with no square-freeness assumption and no bound on $2^{v_2(t)}$). Every $p^v$-point spectral pair $(A,\Lambda)$ in $\Z_{p^n t}$ projects injectively on both sides to a $p^v$-point spectral pair in $\Z_{p^n}$, and $A$ tiles $\Z_{p^n t}$ with the spectrum-determined complement $C_{J_p(\Lambda)} \times \Z_t$ in $\Z_{p^n} \times \Z_t$.
+    \item \emph{Lowering $p > 2^a$ to $p > 2^{a-1}$ on $\Z_{p^n 2^a m}$:} Let $p$ be an odd prime, $n, a \ge 1$, and $m \ge 1$ be odd and square-free with $\gcd(p,m) = 1$, assuming $p > 2^{a-1}$. Let $(A,\Lambda)$ be a $k$-point spectral pair in $\Z_{p^n 2^a m}$. Then $A$ tiles $\Z_{p^n 2^a m}$ with a tiling complement determined by $\Lambda$ alone whenever any of the following holds:
+    \begin{enumerate}[label=(\roman*)]
+        \item $k$ is even ($2 \mid k$);
+        \item $p \nmid k$ (valid for all $a \ge 1$ without $p > 2^{a-1}$);
+        \item $\gcd(k,m) = 1$ (valid for all $a \ge 1$ without $p > 2^{a-1}$);
+        \item $p^n \mid k$ (valid for all $a \ge 1$ without $p > 2^{a-1}$); or
+        \item $k / p^{v_p(k)} > \gcd(k,m)$.
+    \end{enumerate}
+    \item \emph{Closing the pinned slice $k = p^v s$ via block-Gram pigeonhole elimination:} Suppose $p > 2^{a-1}$ and the prime factors $P_1 < P_2 < \dots < P_\ell$ ($\ell \ge 0$) of $m$ satisfy
+    \begin{equation}\label{eq:growth}
+        P_r \;>\; (p^n + p^{n-1}) \prod_{t=1}^{r-1} P_t - 2 \qquad (1 \le r \le \ell).
+    \end{equation}
+    Then Fuglede's conjecture holds unconditionally on $\Z_{p^n 2^a m}$ across \emph{all} cardinalities $k$, and every spectral set $A \subseteq \Z_{p^n 2^a m}$ tiles $\Z_{p^n 2^a m}$ with a complement determined solely by its spectrum.
+\end{enumerate}
+\end{theorem}
+
+%======================================================================
+\section{Preliminaries, Product Coordinates, and Dyadic Cyclotomic Splitting}\label{sec:prelim}
+%======================================================================
+
+\subsection{Product coordinates and quotient lifting}
+For $N = N_1 N_2$ with $\gcd(N_1, N_2) = 1$, choose integers $e_1, e_2$ with $N_2 e_2 \equiv 1 \pmod{N_1}$ and $N_1 e_1 \equiv 1 \pmod{N_2}$. Under the spatial Chinese remainder isomorphism $\pi(z) = (z \bmod N_1,\, z \bmod N_2) \in \Z_{N_1} \times \Z_{N_2}$ and the dual relabeling $\lambda \mapsto (e_2 \lambda \bmod N_1,\, e_1 \lambda \bmod N_2)$, one has $\zeta_N^{z\lambda} = \zeta_{N_1}^{x_1 u_1}\zeta_{N_2}^{x_2 u_2}$. Deleting the second coordinate corresponds spatially to $z \mapsto z \bmod N_1$ and in frequency to $\lambda \mapsto e_2 \lambda \bmod N_1$; since $e_2 \in \Z_{N_1}^\times$ induces a Galois automorphism of $\Q(\zeta_{N_1})$, orthogonality of the projected pair in product coordinates is equivalent to orthogonality of $(A \bmod N_1,\, \Lambda \bmod N_1)$ under $\zeta_{N_1}^{xy}$. Moreover, if a quotient homomorphism $\pi : G \to Q$ is injective on $A \subseteq G$ and $\pi(A) \oplus D = Q$, then $A \oplus \pi^{-1}(D) = G$ \cite[Section~2.2]{Uya26}.
+
+\subsection{Cyclotomic reductions and dyadic channel splitting}
+Let $\Phi_d(X) \in \Z[X]$ denote the $d$-th cyclotomic polynomial. Whenever $\gcd(d,b) = 1$, $[\Q(\zeta_b,\zeta_d) : \Q(\zeta_b)] = \varphi(d)$, so $\Phi_d(X)$ is irreducible over $\Q(\zeta_b)$. In particular, if $P \nmid b$ is prime, $c \in \Z_P \setminus \{0\}$, and $b_0,\dots,b_{P-1} \in \Q(\zeta_b)$ satisfy $\sum_{j=0}^{P-1} b_j \zeta_P^{cj} = 0$, then $b_0 = \dots = b_{P-1}$ \cite[Lemma~2.1]{TZ26}. Similarly, if $p \nmid b$ is prime and $P(X) = \sum_{u=0}^{p^r - 1} c_u X^u \in \Q(\zeta_b)[X]$ vanishes at a primitive $p^r$-th root of unity, then $c_\beta = c_{\beta + p^{r-1}} = \dots = c_{\beta + (p-1)p^{r-1}}$ for all $0 \le \beta < p^{r-1}$ \cite[Section~2.1]{Uya26}.
+
+\begin{lemma}[Characteristic-$2$ reduction and dyadic channel splitting]\label{lem:char2}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item For every $a \ge 1$, $\Phi_{2^a}(X) = X^{2^{a-1}} + 1$, and $X \mapsto 1$ induces a surjective ring homomorphism $\varphi_2 : \Z[\zeta_{2^a}] \cong \Z[X]/(\Phi_{2^a}(X)) \to \F_2$ sending $\zeta_{2^a} \mapsto 1$, extending coefficientwise to $\varphi_2 : \Z[\zeta_{2^a}][T] \to \F_2[T]$.
+    \item Let $b_0 \ge 1$ be odd, and write $\ol{f}(X) \in \F_2[X]$ for $f(X) \bmod 2$. Then $X^{b_0} - 1 = \prod_{d \mid b_0} \ol{\Phi_d}(X)$ is square-free in $\F_2[X]$, so $\{\ol{\Phi_d}(X)\}_{d \mid b_0}$ are pairwise coprime in $\F_2[X]$. Moreover, for every odd $d \ge 1$ and $j \ge 0$,
+    \begin{equation}\label{eq:phi-2power-mod2}
+        \ol{\Phi_{d \cdot 2^j}}(X) = \ol{\Phi_d}(X)^{\max(1,\, 2^{j-1})} \quad \text{in } \F_2[X].
+    \end{equation}
+    \item For any odd $b_0 \ge 1$ and $c \ge 1$, $[\Q(\zeta_{b_0}, \zeta_{2^c}) : \Q(\zeta_{b_0})] = 2^{c-1}$ with basis $\{1, \zeta_{2^c}, \dots, \zeta_{2^c}^{2^{c-1}-1}\}$. Consequently, $\sum_{e=0}^{2^c - 1} \alpha_e \zeta_{2^c}^e = 0$ with $\alpha_e \in \Q(\zeta_{b_0})$ holds if and only if $\alpha_g = \alpha_{g + 2^{c-1}}$ for every $0 \le g < 2^{c-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\Phi_{2^a}(1) = 2 = 0$ in $\F_2$, evaluation at $X = 1$ into $\F_2$ annihilates $\Phi_{2^a}(X)$ and factors through $\Z[X]/(\Phi_{2^a}(X))$.
+
+(2) Since $b_0$ is odd, $\gcd(X^{b_0} - 1,\, \frac{d}{dX}(X^{b_0} - 1)) = \gcd(X^{b_0} - 1,\, X^{b_0 - 1}) = 1$ in $\F_2[X]$, proving square-freeness and pairwise coprimality. Identity \eqref{eq:phi-2power-mod2} is trivial at $j = 0$, follows at $j = 1$ from $\Phi_{2d}(X) = \Phi_d(-X) \equiv \Phi_d(X) \pmod 2$ for odd $d > 1$ (and $\Phi_2(X) = X + 1 \equiv X - 1 = \Phi_1(X) \pmod 2$), and follows for $j \ge 2$ from $\Phi_{d \cdot 2^j}(X) = \Phi_{2d}(X^{2^{j-1}}) \equiv \Phi_d(X)^{2^{j-1}} \pmod 2$.
+
+(3) Irreducibility of $\Phi_{2^c}(Y) = Y^{2^{c-1}} + 1$ over $\Q(\zeta_{b_0})$ and $\zeta_{2^c}^{g + 2^{c-1}} = -\zeta_{2^c}^g$ rewrite the sum as $\sum_{g=0}^{2^{c-1}-1} (\alpha_g - \alpha_{g + 2^{c-1}})\zeta_{2^c}^g = 0$, forcing every coefficient to vanish.
+\end{proof}
+
+%======================================================================
+\section{Proofs of Theorems~\texorpdfstring{\ref{thm:1} and~\ref{thm:3}}{1 and 3} and Structural Properties of \texorpdfstring{$V_0$}{V0}}\label{sec:quantization}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}]
+Let $F$ be the $m \times m$ character matrix of $(A,\Lambda)$ in $H \times \Z_P$, satisfying $F F^* = F^* F = m I_m$ ($m = P m_0$). Since multiplying row $(x,i)$ of $W_{\bullet,j}$ by $\zeta_P^{ij}$ yields $F_{\bullet,j}$, column orthogonality gives $W_{\bullet,j}^* W_{\bullet,j} = F_{\bullet,j}^* F_{\bullet,j} = m I_{|\Lambda_j|}$, so $G_j := W_{\bullet,j} W_{\bullet,j}^*$ satisfies $G_j^2 = m G_j$ ($0 \le j < P$). For rows $(x,i)$ and $(x',i')$ with $i \ne i'$, row orthogonality reads $\sum_{j=0}^{P-1} (G_j)_{(x,i),(x',i')} \zeta_P^{(i-i')j} = 0$; since $(G_j)_{(x,i),(x',i')} \in \Z[\zeta_{\expGrp(H)}]$ and $\gcd(P,\expGrp(H)) = 1$, prime-order coefficient comparison gives $G_j = D_j + B$ with $B$ common to all $j$ and zero on diagonal blocks. Within each fiber ($i = i'$), the $\Z_P$-phases cancel in $F F^* = m I_m$, giving $\sum_{j=0}^{P-1} D_j = m I_m$.
+
+\emph{Part (1).} Taking the block-diagonal part of $(D_j + B)^2 = m(D_j + B)$ gives $m D_j - D_j^2 = \blockdiag(B^2) = \Delta$ for every $0 \le j < P$. Each $D_j$ is Hermitian positive semidefinite with eigenvalues in $[0, m]$ (as $0 \le D_j \le \sum_{j'} D_{j'} = m I_m$) and commutes with $\Delta$. If $D_{j_0} u = (m - \lambda)u$ for a unit vector $u$ and $\lambda \in (0, m/2]$, then $u$ lies in $E_\lambda := \ker(\Delta - \lambda(m - \lambda)I)$. Because every $D_j$ preserves $E_\lambda$ and satisfies $m D_j - D_j^2 = \lambda(m - \lambda)I$ on $E_\lambda$, all eigenvalues of $D_j|_{E_\lambda}$ belong to $\{\lambda, m - \lambda\} \subseteq [\lambda, \infty)$, so $\langle u, D_j u \rangle \ge \lambda$ for all $j \ne j_0$. Summing over $j$ gives $m = \langle u, \sum_{j=0}^{P-1} D_j u \rangle \ge (m - \lambda) + (P - 1)\lambda = m + (P - 2)\lambda > m$ (as $P \ge 3$ and $\lambda > 0$), a contradiction.
+
+\emph{Part (2).} For any $v = (v_0,\dots,v_{P-1}) \in \bigoplus_{i=0}^{P-1} \C^{A_i}$, $\langle v, \Delta v \rangle = \sum_{i \ne k} \|B_{k,i} v_i\|^2 = \|B v\|^2$, so $\ker(\Delta) = \ker(B) = V_0$ and $V_1 = V_0^\perp = \ImOp(\Delta)$ are preserved by $B$ and every $D_j$. On $V_1$, $\Delta|_{V_1} > 0$ excludes eigenvalues $0$ and $m$ of $D_j|_{V_1}$, so by (1) all eigenvalues of $D_j|_{V_1}$ lie in $(0, m/2)$. Strict monotonicity of $x \mapsto m x - x^2$ on $(0, m/2)$ implies $D_0|_{V_1} = \dots = D_{P-1}|_{V_1}$; summing over $j$ gives $D_j|_{V_1} = m_0 I_{V_1}$ and $\Delta|_{V_1} = (P - 1)m_0^2 I_{V_1}$. Thus $(m_0 I_{V_1} + B|_{V_1})^2 = P m_0(m_0 I_{V_1} + B|_{V_1})$, restricting the eigenvalues of $B|_{V_1}$ to $\{-m_0, (P - 1)m_0\}$. Since $B$ has zero diagonal blocks and $V_1 = \bigoplus_i V_{i,1}$, $\Tr(B|_{V_1}) = 0$, so the eigenvalue $(P - 1)m_0$ has multiplicity $r_1 \in \Z_{\ge 0}$ and $-m_0$ has multiplicity $(P - 1)r_1$, giving $\dim V_1 = P r_1$ and $\|B\|_F^2 = \Tr(\Delta|_{V_1}) = P(P - 1)m_0^2 r_1$. On $V_0$, $B|_{V_0} = 0$ and $(D_j|_{V_0})^2 = m D_j|_{V_0}$, so inside each $V_{i,0}$ the operators $Q_{i,j} = \frac{1}{P m_0} M_{i,j}|_{V_{i,0}}$ are Hermitian projections summing to $I_{V_{i,0}}$, hence mutually orthogonal of ranks $s_{i,j} \in \Z_{\ge 0}$.
+
+\emph{Part (3).} Applying (1)--(2) to $F^*$ gives $\wt{V}_{j,1} \oplus \wt{V}_{j,0} = \C^{\Lambda_j}$ and ranks $\wt{s}_{i,j}$ for $\wt{M}_{i,j} = W_{i,j}^* W_{i,j}$. Comparing the multiplicities of the distinct nonzero eigenvalues $m_0 \ne P m_0$ of $W_{i,j} W_{i,j}^*$ and $W_{i,j}^* W_{i,j}$ yields $\dim V_{i,1} = \dim \wt{V}_{j,1}$ and $s_{i,j} = \wt{s}_{i,j}$ for all $i,j \in \Z_P$. Since $\sum_{i=0}^{P-1} \dim V_{i,1} = P r_1$, we obtain $\dim V_{i,1} = \dim \wt{V}_{j,1} = r_1 \in \{0,\dots,m_0\}$ and $\dim V_0 = P(m_0 - r_1)$. Equating $\Tr(M_{i,j}) = |A_i|\,|\Lambda_j|$ with $m_0 r_1 + P m_0 s_{i,j}$ gives \eqref{eq:diophantine}.
+
+\emph{Part (4).} If $u \in \Lambda_j \cap \Lambda_{j'}$ ($j \ne j'$), row $u$ of $\wt{B}_{j',j} = W_{i,j'}^* W_{i,j}$ equals row $u$ of $\wt{M}_{i,j} = W_{i,j}^* W_{i,j}$ for all $0 \le i < P$. For $\wt{v} \in \wt{V}_{j,0}$, $\wt{B}_{j',j}\wt{v} = 0$ gives $(\wt{M}_{i,j}\wt{v})_u = 0$ for every $i$; summing over $i$ yields $m\,\wt{v}(u) = 0$. Duality localizes $V_{i,0}$ to $A_i^{\mathrm{uniq}} = \{x \in A_i : \mu_A(x) = 1\}$. If $r_1 < m_0$, pick a unit vector $\wt{v} \in \wt{V}_0$ (supported on the simple set $\Lambda^{\mathrm{uniq}} \subseteq \wh{H}$); then $W\wt{v}$ is supported on the simple set $A^{\mathrm{uniq}} \subseteq H$ with $\|W\wt{v}\|^2 = m$, and Plancherel on $H$ gives $m \le |H|$.
+\end{proof}
+
+\begin{lemma}[Additional invariants of the block-Gram decomposition]\label{lem:invariants}
+In the setting of Theorem~\ref{thm:1}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+    \item If $H = \Z_b$ is cyclic ($\gcd(P,b) = 1$), then $(B_{i,i'})_{x,x'} = 0$ whenever $x \in A_i, x' \in A_{i'}$ ($i \ne i'$) and $\ord_{\Z_b}(x - x') \in \{\ord_{\Z_b}(y - y') : 0 \le r < P,\, y \ne y' \in A_r\}$.
+    \item On the frequency list $F_{\mathrm{list}} = (\Lambda_0,\dots,\Lambda_{P-1})$ in $\wh{H}$, the operators $\mathcal{P}_i := \frac{1}{P m_0} W_{i,\bullet}^* W_{i,\bullet}$ ($0 \le i < P$) satisfy $\sum_{i=0}^{P-1} \mathcal{P}_i[\Lambda_\beta,\Lambda_\beta] = I_{|\Lambda_\beta|}$ and $\mathcal{P}_i[\Lambda_\beta,\Lambda_\gamma] = \frac{1}{P m_0}\wt{B}_{\beta,\gamma}$ ($\beta \ne \gamma$, independent of $i$), realizing Song and Wang's Hypothesis~(3.2) \cite{SW26}.
+    \item If $\expGrp(H) = q^a$ is a prime power coprime to $P$ and $r_1 \ge 1$, then $|A_i| \equiv |\Lambda_j| \equiv m_0 \pmod q$ for all $i,j \in \Z_P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $d = \ord_{\Z_b}(x - x')$. Independence of $M_{\Lambda_j}(\zeta_b^{x-x'}) = (B_{i,i'})_{x,x'}$ from $j$ gives $\Phi_d(X) \mid (M_{\Lambda_j}(X) - M_{\Lambda_0}(X))$ in $\Z[X]$, while intra-fiber row orthogonality at order $d$ gives $\Phi_d(X) \mid \sum_{j=0}^{P-1} M_{\Lambda_j}(X)$. Thus $\Phi_d(X) \mid P M_{\Lambda_0}(X)$, and Gauss's lemma yields $\Phi_d(X) \mid M_{\Lambda_0}(X)$, so $(B_{i,i'})_{x,x'} = 0$.
+
+(2) Immediate from $\sum_{i=0}^{P-1} W_{i,\beta}^* W_{i,\beta} = P m_0 I_{|\Lambda_\beta|}$ and $W_{i,\beta}^* W_{i,\gamma} = \wt{B}_{\beta,\gamma}$.
+
+(3) Modulo $\mathfrak{q} = (1 - \zeta_{q^a}) \subseteq \Z[\zeta_{q^a}]$ ($\mathfrak{q} \cap \Z = q\Z$), $(B_{i,i'})_{x,x'} \equiv |\Lambda_j| \pmod{\mathfrak{q}}$ is independent of $j$, so $|\Lambda_0| \equiv \dots \equiv |\Lambda_{P-1}| \pmod q$; summing over $j$ and using $q \nmid P$ gives $|\Lambda_j| \equiv m_0 \pmod q$, and duality gives $|A_i| \equiv m_0 \pmod q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:3}]
+For any $j \in \Z_P$ with $\Lambda_j \ne \emptyset$, $W_{\bullet,j}^* W_{\bullet,j} = P m_0 I_{|\Lambda_j|}$ implies that the projected multiset polynomial $M_A(X) = \sum_{i=0}^{P-1} M_{A_i}(X) \in \Z_{\ge 0}[X]$ ($M_{A_i}(X) := \sum_{x \in A_i} X^x$) vanishes at $\zeta_{p^a}^{u - u'}$ for all distinct $u,u' \in \Lambda_j$. Let $\mathcal{L}_j := \{r \in \{1,\dots,a\} : \exists u \ne u' \in \Lambda_j \text{ with } \ord_{\Z_{p^a}}(u - u') = p^r\}$. By $p$-adic digit recording, $|\Lambda_j| \le p^{|\mathcal{L}_j|}$, while $\prod_{r \in \mathcal{L}_j} \Phi_{p^r}(X) \mid M_A(X)$ evaluated at $X = 1$ gives $p^{|\mathcal{L}_j|} \mid P m_0$, hence $p^{|\mathcal{L}_j|} \mid m_0$ as $p \ne P$. Thus $|\Lambda_j| \le m_0$ for all $0 \le j < P$; summing over $j$ forces $|\Lambda_j| = p^{|\mathcal{L}_j|} = m_0 = p^v$ ($0 \le v \le a$, so $\gcd(P,m_0) = 1$), and duality gives $|A_i| = m_0 = p^v$ for all $i \in \Z_P$. Moreover, $\mathcal{L}_j \subseteq J_p(A)$ with $|\mathcal{L}_j| = v \ge |J_p(A)|$ forces $\mathcal{L}_j = J_p(A)$ for every $j \in \Z_P$.
+
+Identify $\Z_{p^a} \times \Z_P \cong \Z_{p^a P}$ via Section~\ref{sec:prelim} and apply \cite[Theorem~A, eq.~(1)]{Uya26} (which holds for every prime $p$ and square-free $m = P$ coprime to $p$ with no size inequality between $p$ and $P$, covering both $P > p$ and $P = 2$; cf.\ \cite{MK17}) at size $k = P p^v$: $A$ tiles $\Z_{p^a} \times \Z_P$ with the $\Lambda$-determined complement $C_{J_p(\Lambda)} \times \{0\}$, where $|J_p(\Lambda)| = v$ and $C_{J_p(\Lambda)}(X) = \prod_{1 \le t \le a,\, t \notin J_p(\Lambda)} \Phi_{p^{a+1-t}}(X)$. Restricting $A \oplus (C_{J_p(\Lambda)} \times \{0\}) = \Z_{p^a} \times \Z_P$ to fiber $i \in \Z_P$ gives $A_i \oplus C_{J_p(\Lambda)} = \Z_{p^a}$, so $\prod_{s=1}^a \Phi_{p^s}(X) \mid M_{A_i}(X)\,C_{J_p(\Lambda)}(X)$ in $\Z[X]$. Since $C_{J_p(\Lambda)}(X) = \prod_{r' \in \{1,\dots,a\} \setminus J^*} \Phi_{p^{r'}}(X)$ is coprime in $\Q[X]$ to $\Phi_{p^r}(X)$ for every $r \in J^* := \{a + 1 - t : t \in J_p(\Lambda)\}$, we obtain $\Phi_{p^r}(X) \mid M_{A_i}(X)$ for all $r \in J^*$ and all $i \in \Z_P$. Summing over $i \in \Z_P$ gives $J^* \subseteq J_p(A)$; since $|J^*| = v \ge |J_p(A)|$, we conclude that $\mathcal{L}_j = J_p(A) = J^*$, whence $M_{A_i}(\zeta_{p^a}^{u - u'}) = 0$ for all $u \ne u' \in \Lambda_j$ and every $(A_i,\Lambda_j)$ is an $m_0$-point spectral pair in $\Z_{p^a}$.
+\end{proof}
+
+%======================================================================
+\section{Proofs of Theorems~\texorpdfstring{\ref{thm:2} and~\ref{thm:4}}{2 and 4}: Non-Cyclic Counterexamples}\label{sec:obstructions}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:2}]
+(1) Let $P = 3$, $m_0 = 2$ ($m = 6$), and $3 \nmid \expGrp(H)$. If $r_1 = 1$, then \eqref{eq:diophantine} gives $|A_i|\,|\Lambda_j| = 2(1 + 3 s_{i,j}) \in \{2, 8, 14,\dots\}$ with $|A_i|, |\Lambda_j| \ge 1$ and $\sum_i |A_i| = \sum_j |\Lambda_j| = 6$. Up to swapping $A$ and $\Lambda$ and permuting fibers, $|A| = (2,2,2)$ and $|\Lambda| = (4,1,1)$. Write $A_0 = \{x_0, x'_0\}$, $A_1 = \{x_1, x'_1\}$, and $\Lambda_1 = \{u_1\}$. Equating $W_{0,0}W_{1,0}^* = B_{0,1} = W_{0,1}W_{1,1}^*$ at $(x_0, x_1)$ and $(x'_0, x_1)$ yields $5$-term vanishing sums $\sum_{u \in \Lambda_0} \chi_u(x_0 - x_1) - \chi_{u_1}(x_0 - x_1) = 0$ and $\sum_{u \in \Lambda_0} \chi_u(x'_0 - x_1) - \chi_{u_1}(x'_0 - x_1) = 0$ in $\mu_{2\expGrp(H)}$. Because $3 \nmid 2\expGrp(H)$, Mann's theorem \cite[Theorem~1]{Man65} excludes a $(3+2)$-cycle split and forces each sum to form a single $5$-cycle: there exist bijections $\pi, \tau : \Lambda_0 \xrightarrow{\sim} \{1,2,3,4\}$ such that $\chi_u(x_0 - x_1) = -\chi_{u_1}(x_0 - x_1)\zeta_5^{\pi(u)}$ and $\chi_u(x'_0 - x_1) = -\chi_{u_1}(x'_0 - x_1)\zeta_5^{\tau(u)}$. Meanwhile, $M_{0,0} + M_{0,1} + M_{0,2} = 6 I_2$ gives $(M_{0,0})_{x_0,x'_0} = -(M_{0,1})_{x_0,x'_0} - (M_{0,2})_{x_0,x'_0}$. Here $|(M_{0,1})_{x_0,x'_0}| = |(M_{0,2})_{x_0,x'_0}| = 1$, while $M_{0,0}$ ($2 \times 2$ with diagonal $4$ and eigenvalues $(6,2)$ from $r_1 = s_{0,0} = 1$) satisfies $|(M_{0,0})_{x_0,x'_0}| = 2$. By the triangle inequality, $\sum_{u \in \Lambda_0} \chi_u(x_0 - x'_0) = (M_{0,0})_{x_0,x'_0} = -2(M_{0,1})_{x_0,x'_0} = -2\alpha$, where $\alpha := \chi_{u_1}(x_0 - x'_0)$. Since $\chi_u(x_0 - x'_0) = \alpha\,\zeta_5^{\pi(u)-\tau(u)}$, dividing by $\alpha$ gives $\sum_{u \in \Lambda_0} \zeta_5^{\pi(u)-\tau(u)} + 1 + 1 = 0$, an impossible $6$-term vanishing sum in $\mu_5$.
+
+(2) For $m = 12$ ($P = 3, m_0 = 4$), set $H_2 = \begin{psmallmatrix} 1 & 1 \\ 1 & -1 \end{psmallmatrix}$ and partition the $6 \times 6$ Butson--Hadamard matrix
+\[
+    BH(6,4) = \begin{psmallmatrix}
+         1 &  1 &  1 &  1 &  1 &  1 \\
+         1 &  1 & -1 & -1 & \mathrm{i} & -\mathrm{i} \\
+         1 & -1 & -1 & -\mathrm{i} &  1 & \mathrm{i} \\
+         1 & -1 & \mathrm{i} &  1 & -1 & -\mathrm{i} \\
+         1 & \mathrm{i} & -\mathrm{i} & \mathrm{i} & -\mathrm{i} & -1 \\
+         1 & -\mathrm{i} &  1 & -1 & -1 & \mathrm{i}
+    \end{psmallmatrix} \qquad \big(\mathrm{i} := \zeta_4,\ BH(6,4)\,BH(6,4)^* = 6 I_6\big)
+\]
+into three $2 \times 6$ row blocks $R_0, R_1, R_2$ ($R_i R_{i'}^* = 6\delta_{i,i'} I_2$). Define
+\[
+    W_{i,0} = \begin{bmatrix} H_2 & R_i \\ H_2 & -R_i \end{bmatrix} \in M_{4 \times 8}(\mu_4), \qquad W_{i,1} = W_{i,2} = \begin{bmatrix} H_2 \\ H_2 \end{bmatrix} \in M_{4 \times 2}(\mu_4) \qquad (0 \le i < 3).
+\]
+For $i \ne i'$, $W_{i,j}W_{i',j}^* = \begin{psmallmatrix} 2I_2 & 2I_2 \\ 2I_2 & 2I_2 \end{psmallmatrix} = B_{i,i'}$ for all $j$, while $\sum_{j=0}^2 W_{i,j}W_{i,j}^* = \begin{psmallmatrix} 8I_2 & -4I_2 \\ -4I_2 & 8I_2 \end{psmallmatrix} + 2\begin{psmallmatrix} 2I_2 & 2I_2 \\ 2I_2 & 2I_2 \end{psmallmatrix} = 12 I_4$, so $F = (\zeta_3^{ij}W_{i,j})$ satisfies $F F^* = 12 I_{12}$. Encoding the entries of $W_{i,0}$ as $\mathrm{i}^e$ ($e \in \Z_4$) defines $A_i \subseteq \Z_4^8$ ($|A_i| = 4$), and taking standard basis vectors $e_1,\dots,e_8 \in \Z_4^8$ for $\Lambda_0$ and $e_1,e_2$ for $\Lambda_1 = \Lambda_2$ yields an exact $12$-point spectral pair in $\Z_4^8 \times \Z_3$ with $\|B\|_F^2 = 6 \cdot 8 \cdot 4 = 192 = 3 \cdot 2 \cdot 4^2 \cdot 2$ ($r_1 = 2 < 4$). Replacing $(H_2, BH(6,4))$ by $(H_2 \otimes H_2, H_{12})$ with a $12 \times 12$ real Hadamard matrix $H_{12}$ similarly gives an exact $24$-point spectral pair in $\Z_2^{16} \times \Z_3$ with $r_1 = 4 < 8$ and $\|B\|_F^2 = 1536 < 3072$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Explicit $9$-point spectral pair $(A,\Lambda)$ in $\Z_3^5 \times \Z_2$ from Theorem~\ref{thm:4}(2). Here $\pi_{\mathrm{sub}}(x) := (x_2,\, x_4 + 2x_5 \bmod 3) \in \Z_3^2$ maps $\pi_{\Z_3^5}(A)$ bijectively onto $\Z_3^2$.}\label{tab:z35-z2}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Row $r$ & $(x_1,x_2,x_3,x_4,x_5;\, i) \in A$ & $\pi_{\mathrm{sub}}(x) \in \Z_3^2$ & $(u_1,u_2,u_3,u_4,u_5;\, j) \in \Lambda$ \\
+\midrule
+$1$ & $(0,0,0,0,0;\, 0)$ & $(0,0)$ & $(0,0,0,0,0;\, 0)$ \\
+$2$ & $(0,1,1,0,1;\, 0)$ & $(1,2)$ & $(1,0,0,0,0;\, 0)$ \\
+$3$ & $(1,0,2,1,0;\, 0)$ & $(0,1)$ & $(0,1,0,0,0;\, 0)$ \\
+$4$ & $(1,1,0,2,2;\, 0)$ & $(1,0)$ & $(0,0,1,0,0;\, 0)$ \\
+$5$ & $(2,0,1,1,2;\, 0)$ & $(0,2)$ & $(0,1,1,0,0;\, 0)$ \\
+$6$ & $(2,1,2,0,2;\, 0)$ & $(1,1)$ & $(1,2,0,0,0;\, 0)$ \\
+\midrule
+$7$ & $(2,2,1,0,2;\, 1)$ & $(2,1)$ & $(0,0,0,1,0;\, 1)$ \\
+$8$ & $(0,2,0,0,0;\, 1)$ & $(2,0)$ & $(0,0,0,0,1;\, 1)$ \\
+$9$ & $(1,2,2,1,2;\, 1)$ & $(2,2)$ & $(2,1,2,2,2;\, 1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:4}]
+(1) If $(x,e) \ne (x,e') \in A$ shared the same $H$-coordinate, then $e - e' \in \Z_{2^a} \setminus \{0\}$ would have additive order $2^j$ ($1 \le j \le a$), and row orthogonality would give $\sum_{(u,f) \in \Lambda} \zeta_{2^j}^{cf} = 0$ ($c$ odd). Applying $\varphi_2 : \Z[\zeta_{2^j}] \to \F_2$ from Lemma~\ref{lem:char2}(1) yields $k \equiv 0 \pmod 2$, contradicting $k$ odd; duality gives injectivity of $\pi_{\wh{H}}$ on $\Lambda$. When $a = 1$ and $k = 3$, suppose $B \ne 0$; then $\{|A_0|,|A_1|\} = \{|\Lambda_0|,|\Lambda_1|\} = \{2,1\}$, say $\Lambda_0 = \{u_0, u'_0\}$ and $\Lambda_1 = \{u_1\}$. For $x \in A_0, x' \in A_1$, $\beta := (B_{0,1})_{x,x'} = \chi_{u_1}(x - x') \in \mu_{b_0}$ satisfies $\beta = \alpha_1 + \alpha_2$ with $\alpha_1 = \chi_{u_0}(x - x'), \alpha_2 = \chi_{u'_0}(x - x') \in \mu_{b_0}$. On $S^1$, $|1 + \alpha_1^{-1}\alpha_2| = |\alpha_1^{-1}\beta| = 1$ forces $\alpha_1^{-1}\alpha_2 = \zeta_3^{\pm 1}$ and $\alpha_1^{-1}\beta = -\zeta_3^{\mp 1}$, whence $-1 = (\alpha_1^{-1}\beta)\zeta_3^{\pm 1} \in \mu_{3b_0}$, contradicting $2 \nmid 3b_0$.
+
+(2) Consider $(A,\Lambda)$ in $\Z_3^5 \times \Z_2$ listed in Table~\ref{tab:z35-z2} under $\chi_{(u,j)}(x,i) = \zeta_3^{\langle x,u \rangle}(-1)^{ij}$, partitioned into $X_0 \times \{0\}$ (rows 1--6), $X_1 \times \{1\}$ (rows 7--9), $L_0 \times \{0\}$ (rows 1--6), and $L_1 \times \{1\}$ (rows 7--9). Direct evaluation of inner products verifies $F F^* = 9 I_9$, and the nine vectors in $X := \pi_{\Z_3^5}(A)$ and $L := \pi_{\Z_3^5}(\Lambda)$ are pairwise distinct. For every $x \in X_0$ and $x' \in X_1$, $(B_{0,1})_{x,x'} = \sum_{u \in L_0} \zeta_3^{\langle x-x', u \rangle} = \sum_{u \in L_1} \zeta_3^{\langle x-x', u \rangle}$ lies in $\pm(\zeta_3 - \zeta_3^2)\mu_3$ of modulus $\sqrt{3}$, giving $\|B_{0,1}\|_F^2 = 18 \cdot 3 = 54 \ne 0$, so $(X,L)$ is not a spectral pair in $\Z_3^5$. Moreover, the intra-fiber differences $(X_0 - X_0) \cup (X_1 - X_1) \setminus \{0\}$ generate $13$ order-$3$ subgroups of $\Z_3^5$, whereas $X_0 - X_1$ spans $18$ disjoint order-$3$ subgroups ($31$ order-$3$ lines in total).
+
+Finally, $X$ and $L$ are each \emph{individually} spectral (and tiling) in $\Z_3^5$: as shown in the third column of Table~\ref{tab:z35-z2}, the linear surjection $\pi_{\mathrm{sub}} : \Z_3^5 \to \Z_3^2$, $\pi_{\mathrm{sub}}(x) = (x_2,\, x_4 + 2x_5 \bmod 3)$, maps $X$ bijectively onto $\Z_3^2$. Consequently, $X \oplus \ker(\pi_{\mathrm{sub}}) = \Z_3^5$, and the $2$-dimensional $\F_3$-subspaces
+\begin{align*}
+    \Sigma_X &:= \pi_{\mathrm{sub}}^*(\wh{\Z_3^2}) = \spanOp_{\F_3}\{(0,1,0,0,0),\, (0,0,0,1,2)\}, \\
+    \Sigma_L &:= \spanOp_{\F_3}\{(0,1,1,0,1),\, (1,0,2,2,1)\}
+\end{align*}
+in $\Z_3^5$ serve as $9$-point spectra of $X$ and $L$, respectively. Thus the non-cyclic obstruction at $P = 2$ is specifically a failure of joint pair-projection orthogonality $(\pi(A),\pi(\Lambda))$.
+\end{proof}
+
+%======================================================================
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:5}}{5}: Cyclic Odd-Cardinality \texorpdfstring{$\Z_{2^a}$}{Z\_{2\^a}}-Coordinate Elimination}\label{sec:2power}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:5}(1)]
+Identify $\Z_{p^n} \times \Z_{2^a}$ with $\Z_N$ ($N = p^n \cdot 2^a$) via Section~\ref{sec:prelim}. For $n = 0$, Theorem~\ref{thm:4}(1) forces $k = 1$. Assume $n \ge 1$. By Theorem~\ref{thm:4}(1), reduction modulo $p^n$ is injective on $A$ and on $\Lambda$. Let $A(X) = \sum_{z \in A} X^z \in \{0,1\}[X]$ ($\deg A < N$) and set
+\[
+    R := \big\{ r \in \{1,\dots,n\} : \exists j \in \{0,\dots,a\} \text{ with } \Phi_{p^r \cdot 2^j}(X) \mid A(X) \big\}.
+\]
+For distinct $\lambda \ne \lambda' \in \Lambda$, $\lambda \not\equiv \lambda' \pmod{p^n}$ implies $\ord_{\Z_N}(\lambda - \lambda') = p^r \cdot 2^j$ with $1 \le r \le n$ and $0 \le j \le a$; column orthogonality gives $\Phi_{p^r \cdot 2^j}(X) \mid A(X)$, so $r \in R$. Recording the $p$-adic digits of $\lambda \bmod p^n$ at places $n - r$ ($r \in R$) is injective on $\Lambda$, giving $k = |\Lambda| \le p^{|R|}$.
+
+Following \cite[Theorem~6.1]{Mal22}, form $F(X) := A(X) \prod_{1 \le r \le n,\, r \notin R} \Phi_{p^r}(X) \in \Z_{\ge 0}[X]$. Then $F(1) = k p^{n - |R|} \le p^n$, and $F(1)$ is odd since $k$ and $p$ are odd. In $\F_2[X]$, $\ol{\Phi_{p^r}}(X) \mid \ol{F}(X)$ holds for $r \notin R$ by definition and for $r \in R$ by \eqref{eq:phi-2power-mod2}. By Lemma~\ref{lem:char2}(2), $\prod_{r=1}^n \ol{\Phi_{p^r}}(X) = 1 + X + \dots + X^{p^n-1}$ divides $\ol{F}(X)$ in $\F_2[X]$. Let $R_0(X) = \sum_{u=0}^{p^n-1} c_u X^u \in \Z_{\ge 0}[X]$ be the remainder of $F(X)$ modulo $X^{p^n} - 1$. Then $c_0 \equiv \dots \equiv c_{p^n-1} \equiv c \pmod 2$, and $1 \equiv F(1) = R_0(1) \equiv p^n c \equiv c \pmod 2$ shows $c_u \ge 1$ for every $u$. Since $\sum_{u=0}^{p^n-1} c_u = F(1) \le p^n$, we get $c_u = 1$ for all $u$, i.e.\ $A_{\bmod p^n}(X)\prod_{r \notin R}\Phi_{p^r}(X) \equiv \prod_{r=1}^n \Phi_{p^r}(X) \pmod{X^{p^n}-1}$ in $\Z[X]$, where $A_{\bmod p^n}(X) = \sum_{z \in A} X^{z \bmod p^n}$. Dividing by $\prod_{r \notin R}\Phi_{p^r}(X)$ yields $\Phi_{p^r}(X) \mid A_{\bmod p^n}(X)$ for all $r \in R$, so $A_{\bmod p^n}(\zeta_{p^n}^{\lambda-\lambda'}) = 0$ for all $\lambda \ne \lambda' \in \Lambda$.
+\end{proof}
+
+Recall Uyar's odd prime-power elimination \cite[Lemma~1]{Uya26}: for an odd prime $q \nmid bk$ and $n \ge 1$, every $k$-point spectral pair in $\Z_{q^n} \times \Z_b$ has vanishing off-block cross-Gram matrices $E_g = 0$ ($0 \le g < q^{n-1}$) at the low digit $z \bmod q$, and $(z,w) \mapsto (\lfloor z/q \rfloor,\, w \bmod q^{n-1})$ yields a $k$-point spectral pair in $\Z_{q^{n-1}} \times \Z_b$; iterating deletes $\Z_{q^n}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:5}(2) and (3)]
+(2) By Theorem~\ref{thm:4}(1), projection onto $\Z_{q^n} \times \Z_s$ is injective on $A$ and $\Lambda$. Since $q$ is odd and $q \nmid s \cdot 2^a$, Uyar's Lemma~1 projects $(A,\Lambda)$ injectively onto an $s$-point spectral pair in $\Z_s \times \Z_{2^a}$, which by Theorem~\ref{thm:4}(1) projects injectively---hence bijectively---onto $\Z_s$ on both sides. We prove orthogonality in $\Z_{q^n} \times \Z_s$ by induction on $n \ge 0$ (adapting \cite[Section~5.2]{Uya26} without any size bound on $2^a$). The case $n = 0$ is the full Fourier matrix of $\Z_s$. For $n \ge 1$, index rows of $A$ by $x \in \Z_s$ as $(z(x), x, e(x)) \in \Z_{q^n} \times \Z_s \times \Z_{2^a}$, write columns of $\Lambda$ as $(w,y,f)$, and set $L := \{u \in \Z_s : z(x+u) \equiv z(x) \pmod q \ \forall x \in \Z_s\} \le \Z_s$.
+
+Take distinct $x_1 \ne x_2 \in \Z_s$. If $z(x_1) \equiv z(x_2) \pmod q$, one digit step $(z,w) \mapsto (\lfloor z/q \rfloor,\, w \bmod q^{n-1})$ of Lemma~1 at $q$ gives an $s$-point spectral pair in $\Z_{q^{n-1}} \times \Z_s \times \Z_{2^a}$ whose projected inner product vanishes by induction and agrees with that of $x_1, x_2$. If $z(x_1) \not\equiv z(x_2) \pmod q$, then $u_0 := x_1 - x_2 \notin L$. For each $u \in \Z_s \setminus L$, choose $x \in \Z_s$ with $z(x+u) \not\equiv z(x) \pmod q$. Because $E_g = 0$ at $q$ for every $0 \le g < q^{n-1}$, for each fixed $w \in \Z_{q^n}$ the slice $\Lambda_w := \{(w,y,f) \in \Lambda\}$ satisfies $P_{w,u}(\zeta_s^u) = 0$, where $P_{w,u}(T) := \sum_{(w,y,f) \in \Lambda_w} \zeta_{2^a}^{(e(x+u)-e(x))f} T^y \in \Z[\zeta_{2^a}][T]$ ($0 \le y < s$). Thus $\Phi_d(T) \mid P_{w,u}(T)$ in $\Z[\zeta_{2^a}][T]$ for $d = \ord_{\Z_s}(u)$. Since $\Lambda$ projects bijectively onto $\Z_s$, $U_w(T) := \sum_{(w,y,f) \in \Lambda_w} T^y \in \{0,1\}[T]$ ($\deg U_w < s$) is binary. Applying $\varphi_2$ from Lemma~\ref{lem:char2}(1) gives $\ol{\Phi_d}(T) \mid \ol{U_w}(T)$ in $\F_2[T]$ for every $d \mid s$ with $d \nmid |L|$. By Lemma~\ref{lem:char2}(2), $\prod_{d \mid s,\, d \nmid |L|} \ol{\Phi_d}(T) = \frac{T^s - 1}{T^{|L|} - 1} = 1 + T^{|L|} + \dots + T^{s - |L|}$ divides $\ol{U_w}(T)$ in $\F_2[T]$. Thus the $|L|$-blocks of $U_w(T)$ agree modulo $2$, hence over $\Z$ since $U_w$ is binary, so $\frac{T^s - 1}{T^{|L|} - 1} \mid U_w(T)$ in $\Z[T]$. As $u_0 \notin L$, $U_w(\zeta_s^{x_1-x_2}) = 0$ for each $w \in \Z_{q^n}$; multiplying by $\zeta_{q^n}^{(z(x_1)-z(x_2))w}$ and summing over $w$ gives $0$.
+
+(3) In $\Z_{pq} \times \Z_{2^a}$ ($k$ odd), Theorem~\ref{thm:4}(1) gives $k \le pq$. If $p \nmid k$ and $q \nmid k$, Lemma~1 deletes $p,q$ to $\Z_{2^a}$, forcing $k = 1$. If $p \mid k$ and $q \nmid k$, Lemma~1 deletes $q$ to $\Z_p \times \Z_{2^a}$, forcing $k = p$, and (2) with $s = p, n = 1$ yields $\Z_q \times \Z_p \times \Z_{2^a} \to \Z_q \times \Z_p$; $q \mid k, p \nmid k$ is symmetric. If $pq \mid k$, then $k = pq$ fills $\Z_{pq}$.
+\end{proof}
+
+%======================================================================
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:6}}{6} and Reduction of the Unrestricted Pinned Slice}\label{sec:applications}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:6}]
+(1) Write $t = 2^a t_{\mathrm{odd}}$ with $t_{\mathrm{odd}}$ odd. Eliminating each odd primary factor of $t_{\mathrm{odd}}$ by Uyar's Lemma~1 projects $(A,\Lambda)$ injectively onto a $p^v$-point spectral pair in $\Z_{p^n} \times \Z_{2^a}$, which Theorem~\ref{thm:5}(1) projects injectively onto a $p^v$-point spectral pair $(A_0,\Lambda_0)$ in $\Z_{p^n}$ with $J_p(\Lambda_0) = J_p(\Lambda)$. Since $|A_0| = p^v$, $A_0 \oplus C_{J_p(\Lambda)} = \Z_{p^n}$ \cite[Section~2.2]{Uya26}, lifting injectively to $A \oplus (C_{J_p(\Lambda)} \times \Z_t) = \Z_{p^n t}$.
+
+(2) Put $s := \gcd(k,m)$, $v := v_p(k)$, and $c := k/p^v$ ($s \mid c$). If (ii) holds ($p \nmid k$), Lemma~1 deletes $\Z_{p^n}$ injectively to $\Z_{2^a m}$, where \cite[Theorem~A]{Uya26} (with repeated prime $2^a$ and odd square-free $m$) gives tiling and a $\Lambda$-determined complement that lifts to $\Z_{p^n 2^a m}$. Otherwise, write $m = s m'$ ($\gcd(k,m') = 1$) and apply \cite[Corollary~2.4]{TZ26} iteratively across every prime $r \mid m'$ to project injectively onto $(A',\Lambda')$ in $\Z_{p^n} \times \Z_{2^a s}$ ($b := 2^a s$).
+\begin{itemize}[leftmargin=1.8em]
+    \item If (i) holds ($2 \mid k$), then $2 \mid c$ and $s \mid c$ with $\gcd(2,s) = 1$ give $2s \mid c$, so $b = 2^{a-1}(2s) \le 2^{a-1}c < pc$; \cite[Proposition~7 and Theorem~A]{Uya26} then yield a $\Lambda$-determined complement.
+    \item If $2 \nmid k$ and (iii) holds ($s = 1$), Theorem~\ref{thm:5}(1) forces $k = p^v$ ($v \le n$) and part~(1) applies.
+    \item If $2 \nmid k$ and (iv) holds ($p^n \mid k$), Theorem~\ref{thm:4}(1) gives $k \le p^n s$ while $p^n s \mid k$, so $k = p^n s$ and $\pi_{\Z_{p^n s}}(A') = \Z_{p^n s}$ tiles with $\{0\} \times \Z_{2^a} \times \Z_{m'}$.
+    \item If $2 \nmid k$ and (v) holds ($c > s$), $c/s$ is an odd integer $> 1$, so $c \ge 3s$ and $pc \ge 3ps > 3 \cdot 2^{a-1}s > 2^a s = b$, whereupon \cite[Proposition~7 and Theorem~A]{Uya26} again apply.
+\end{itemize}
+
+(3) Tiling implies spectrality on $\Z_{p^n 2^a m}$ by \cite[Section~6]{Uya26} (and \cite{LMM26,Pra26}). We prove the converse with a $\Lambda$-determined complement by induction on $\ell \ge 0$. For $\ell = 0$ ($m = 1$), every spectral size $k$ satisfies $2 \mid k$ (case~(2)(i)) or $2 \nmid k$ with $\gcd(k,1) = 1$ (case~(2)(iii)). Assume $\ell \ge 1$ and let $(A,\Lambda)$ be a $k$-point spectral pair in $\Z_{p^n 2^a m}$. By (2)(i)--(v), we are reduced to odd $k = p^v s$ with $1 \le v \le n - 1$ ($n \ge 2$) and $s = \gcd(k,m) > 1$. Stripping $m' = m/s$ via \cite[Corollary~2.4]{TZ26} gives a $(p^v s)$-point spectral pair $(A',\Lambda')$ in $\Z_{p^n 2^a s}$. Let $P := P_r$ ($1 \le r \le \ell$) be the largest prime dividing $s$ and put $s' := s/P_r \le \prod_{t=1}^{r-1} P_t$, so \eqref{eq:growth} gives $P > (p^n + p^{n-1})s' - 2$.
+
+View $\Z_{p^n 2^a s} \cong H \times \Z_P$ with $H := \Z_{p^n s'} \times \Z_{2^a}$ and apply Theorem~\ref{thm:1} at $P$ with $k = P m_0$, $m_0 := p^v s' \le p^{n-1}s'$. By Theorem~\ref{thm:4}(1), $\pi_{\Z_{p^n s'}}$ is injective on each $\Z_P$-fiber $A'_i, \Lambda'_j \subseteq H$, so $r_1 \le |A'_i|, |\Lambda'_j| \le p^n s'$. If $r_1 = 0$, then $B = 0$, making $(\pi_H(A'),\pi_{\wh{H}}(\Lambda'))$ a $(P p^v s')$-point spectral pair in $H$; Theorem~\ref{thm:4}(1) then forces $P p^v s' \le p^n s' \implies P \le p^{n-v} \le p^{n-1}$, contradicting $P > p^n + p^{n-1} - 2 > p^{n-1}$ ($p^n \ge 9$). If $1 \le r_1 \le m_0 - 1$, let $Z_j := \{i \in \Z_P : s_{i,j} = 0\}$. By \eqref{eq:diophantine}, $|Z_j| \ge P - (|\Lambda'_j| - r_1) \ge P - (p^n s' - r_1)$ for all $j$, while choosing $j_{\min}$ with $|\Lambda'_{j_{\min}}| \le m_0 \le p^{n-1}s'$ gives $|Z_{j_{\min}}| \ge P - (p^{n-1}s' - r_1)$. Hence
+\[
+    |Z_j| + |Z_{j_{\min}}| \ge 2P - (p^n + p^{n-1})s' + 2r_1 \ge 2P - (p^n + p^{n-1})s' + 2 > P,
+\]
+so $Z_j \cap Z_{j_{\min}} \ne \emptyset$ for every $j \in \Z_P$. Picking $i_* \in Z_j \cap Z_{j_{\min}}$ gives $|A'_{i_*}|\,|\Lambda'_j| = m_0 r_1 = |A'_{i_*}|\,|\Lambda'_{j_{\min}}|$, whence $|\Lambda'_j| = m_0$ for all $j$, symmetrically $|A'_i| = m_0$ for all $i$, and $r_1 = m_0$, a contradiction.
+
+Thus $r_1 = m_0$ ($V_0 = \{0\}$). By Theorem~\ref{thm:1}(3), every fiber $A'_i$ ($0 \le i < P$) has the common spectrum $\Lambda'_0$ in $H = \Z_{p^n 2^a s'}$. Since $s' \mid P_1 \cdots P_{r-1}$ has $< \ell$ prime factors and inherits \eqref{eq:growth}, the induction hypothesis yields a $\Lambda'_0$-determined set $D_0 \subseteq H$ with $A'_i \oplus D_0 = H$ for all $i$, giving $A \oplus (D_0 \times \{0\} \times \Z_{m'}) = \Z_{p^n 2^a m}$.
+\end{proof}
+
+\subsection{Subgroup-quotienting reduction of the unrestricted pinned slice}
+To remove the prime-growth condition \eqref{eq:growth} completely on $\Z_{p^n 2^a m}$ ($p > 2^{a-1}$), it suffices to prove $\Z_{b_0} \times \Z_{2^a} \to \Z_{b_0}$ for odd $b_0 = p^n s$ at pinned size $k = p^v s$ ($1 \le v \le n-1$, $s > 1$), whereupon \cite[Theorem~A]{Uya26} on $\Z_{p^n s}$ supplies the common complement immediately. Let $P_1 := p^{n-1}\Z_{p^n} \times \{0\} \times \{0\}$ and $R_r := \{0\} \times (s/r)\Z_s \times \{0\}$ ($r \mid s$ prime) denote the minimal prime-order subgroups of $\Z_{p^n} \times \Z_s \times \{0\}$.
+
+\begin{proposition}[Minimal-modulus reduction of the pinned slice]\label{prop:min-mod}
+Suppose $(b_0, a)$ minimizes $b_0 \cdot 2^a$ among pairs ($b_0 \ge 1$ odd, $a \ge 1$) admitting an odd-cardinality $k$-point spectral pair $(A,\Lambda)$ in $\Z_{b_0} \times \Z_{2^a}$ ($(0,0) \in A \cap \Lambda$) whose projections onto $\Z_{b_0}$ fail orthogonality. Then both $A$ and $\Lambda$ generate $\Z_{b_0} \times \Z_{2^a}$, $1 < k < b_0$, and for every prime $r \mid b_0$ neither $A$ nor $\Lambda$ is invariant under translation by $(b_0/r,\, 0)$. In particular, for $b_0 = p^n s$ at pinned size $k = p^v s$, $P_1$-invariance sends $(n,v) \mapsto (n-1,v-1)$ (terminating at $v = 0$, resolved by Theorem~\ref{thm:5}(2)), while $R_r$-invariance sends $s \mapsto s/r$ (terminating at $s = 1$, resolved by Theorem~\ref{thm:5}(1)), forcing any minimal counterexample to be primitive, free of $P_1$- and $R_r$-coset invariance, and subject to Lemma~\ref{lem:char2}(3) across at most $2^{a-1} < p$ dyadic channels over $\Q(\zeta_{p^n s})$.
+\end{proposition}
+
+\begin{proof}
+Every proper subgroup of $\Z_{b_0} \times \Z_{2^a}$ lies in $r\Z_{b_0} \times \Z_{2^a}$ ($r \mid b_0$ prime) or $\Z_{b_0} \times 2\Z_{2^a}$. If $r \mid x$ for all $(x,e) \in A$, then $(x,y) \mapsto (x/r,\, y \bmod (b_0/r))$ preserves $F$ and $W$ in $\Z_{b_0/r} \times \Z_{2^a}$; if $2 \mid e$ for all $(x,e) \in A$, then $W = F$ when $a = 1$, and $(e,f) \mapsto (e/2,\, f \bmod 2^{a-1})$ preserves $F$ and $W$ in $\Z_{b_0} \times \Z_{2^{a-1}}$ when $a \ge 2$, contradicting minimality. Duality handles $\Lambda$, and $k = b_0$ is excluded by Theorem~\ref{thm:4}(1).
+
+If $\Lambda = \{(\beta + t b'_0,\, f_\beta) : \beta \in Y',\, 0 \le t < r\}$ is invariant under $+(b'_0, 0)$ ($b'_0 := b_0/r$, $|Y'| = k/r$ odd), then $(W W^*)_{(x_1,e_1),(x_2,e_2)} = \sum_{\beta \in Y'} \zeta_{b_0}^{(x_1-x_2)\beta}\sum_{t=0}^{r-1} \zeta_r^{(x_1-x_2)t} = 0$ whenever $x_1 \not\equiv x_2 \pmod r$. Since $(0,0) \in \Lambda$ implies $(b'_0,0) \in \Lambda$, orthogonality of $(b'_0,0)$ and $(0,0)$ gives $|A_0| = \dots = |A_{r-1}| = k/r$ ($A_u := \{(x,e) \in A : x \equiv u \pmod r\}$). Within each $A_u$, dividing row orthogonality by $r$ shows that $(\{(\lfloor x/r \rfloor, e) : (x,e) \in A_u\},\, \{(\beta, f_\beta) : \beta \in Y'\})$ is a $(k/r)$-point spectral pair in $\Z_{b'_0} \times \Z_{2^a}$; minimality of $b_0$ gives orthogonality in $\Z_{b'_0}$ and hence $W W^* = k I_k$, a contradiction. Symmetry handles $A$.
+\end{proof}
+
+\begin{conjecture}[Cyclic coset-invariance dichotomy]\label{conj:dichotomy}
+Let $b_0 > 1$ be odd, $a \ge 1$, and $(A,\Lambda)$ be an odd-cardinality spectral pair in $\Z_{b_0} \times \Z_{2^a}$ with $(0,0) \in A \cap \Lambda$ such that both $A$ and $\Lambda$ generate $\Z_{b_0} \times \Z_{2^a}$. Then either $A$ or $\Lambda$ is invariant under translation by $(b_0/r,\, 0)$ for some prime $r \mid b_0$.
+\end{conjecture}
+
+Conjecture~\ref{conj:dichotomy} is verified exhaustively across all generating pairs in $\Z_9 \times \Z_2$ ($k = 9$), $\Z_9 \times \Z_4$ ($k = 9$), $\Z_{15} \times \Z_2$ ($k \in \{3,5,15\}$), and $\Z_{27} \times \Z_2$ ($k = 9$), as well as $\Z_4$-twisted pinned pairs in $\Z_{180}$ ($k = 15$) and $\Z_{540}$ ($k \in \{15,45\}$). By Proposition~\ref{prop:min-mod} and Theorem~\ref{thm:6}(2), Conjecture~\ref{conj:dichotomy} implies unconditional $\Z_{2^a}$-coordinate elimination for all odd $b_0$ and odd $k$, and hence Fuglede's conjecture on $\Z_{p^n 2^a m}$ for all $p > 2^{a-1}$ without \eqref{eq:growth}.
+
+Companion zero-dependency Python verification scripts for Theorems 1--6 and Conjecture 6.2 are archived at \texttt{https://github.com/davidx/block-gram-fuglede}.
+
+\begin{thebibliography}{99}
+\sloppy
+
+\bibitem{CM99}
+E.~M. Coven and A.~Meyerowitz, \emph{Tiling the integers with translates of one finite set}, J. Algebra \textbf{212} (1999), no.~1, 161--174.
+
+\bibitem{DL14}
+D.~E. Dutkay and C.-K. Lai, \emph{Some reductions of the spectral set conjecture to integers}, Math. Proc. Cambridge Philos. Soc. \textbf{156} (2014), no.~1, 123--135.
+
+\bibitem{FKMS26}
+T.~Fallon, G.~Kiss, A.~Mayeli, and G.~Somlai, \emph{Spectral tile direction in the group $\Z_{p^2} \times \Z_{q^2} \times \Z_r$}, preprint (2026), arXiv:2308.16277v4.
+
+\bibitem{FMM06}
+B.~Farkas, M.~Matolcsi, and P.~M\'ora, \emph{On Fuglede's conjecture and the existence of universal spectra}, J. Fourier Anal. Appl. \textbf{12} (2006), no.~5, 483--494.
+
+\bibitem{FR06}
+B.~Farkas and S.~Gy. R\'ev\'esz, \emph{Tiles with no spectra in dimension $4$}, Math. Scand. \textbf{98} (2006), no.~1, 44--52.
+
+\bibitem{FS20}
+S.~J. Ferguson and N.~Sothanaphan, \emph{Fuglede's conjecture fails in $4$ dimensions over odd prime fields}, Discrete Math. \textbf{343} (2020), no.~1, 111507.
+
+\bibitem{FS26}
+X.-Y. Fu and Z.-J. Song, \emph{Rational spectra for finite Hadamard pairs and bounded spectral sets on the real line}, preprint (2026), arXiv:2607.19858.
+
+\bibitem{Fug74}
+B.~Fuglede, \emph{Commuting self-adjoint partial differential operators and a group theoretic problem}, J. Funct. Anal. \textbf{16} (1974), 101--121.
+
+\bibitem{KMSV20}
+G.~Kiss, R.~D. Malikiosis, G.~Somlai, and M.~Vizer, \emph{On the discrete Fuglede and Pompeiu problems}, Anal. PDE \textbf{13} (2020), no.~3, 765--788.
+
+\bibitem{KMSV22}
+G.~Kiss, R.~D. Malikiosis, G.~Somlai, and M.~Vizer, \emph{Fuglede's conjecture holds for cyclic groups of order $pqrs$}, J. Fourier Anal. Appl. \textbf{28} (2022), no.~4, Paper No.~79.
+
+\bibitem{KM06}
+M.~N. Kolountzakis and M.~Matolcsi, \emph{Tiles with no spectra}, Forum Math. \textbf{18} (2006), no.~3, 519--528.
+
+\bibitem{Lab02}
+I.~{\L}aba, \emph{The spectral set conjecture and multiplicative properties of roots of polynomials}, J. London Math. Soc. (2) \textbf{65} (2002), no.~3, 661--671.
+
+\bibitem{LMM26}
+C.~Li, J.~Wu, W.~Hu, C.~Wang, E.~Wang, and F.~Zhu, \emph{Integer tiles are spectral sets: a proof of the Coven--Meyerowitz conjecture}, preprint (2026), arXiv:2609.14026v2.
+
+\bibitem{Mal22}
+R.~D. Malikiosis, \emph{On the structure of spectral and tiling subsets of cyclic groups}, Forum Math. Sigma \textbf{10} (2022), Paper No.~e23, 1--42 (arXiv:2005.05800).
+
+\bibitem{MK17}
+R.~D. Malikiosis and M.~N. Kolountzakis, \emph{Fuglede's conjecture on cyclic groups of order $p^n q$}, Discrete Anal. \textbf{2017}, Paper No.~12, 16~pp.
+
+\bibitem{Man65}
+H.~B. Mann, \emph{On linear relations between roots of unity}, Mathematika \textbf{12} (1965), 107--117.
+
+\bibitem{Pra26}
+J.~Prajapati, \emph{Coven--Meyerowitz T2 necessity through coprime stripe collapse}, preprint (2026), arXiv:\allowbreak 2609.22280.
+
+\bibitem{Shi19}
+R.~Shi, \emph{Fuglede's conjecture holds on cyclic groups $\Z_{pqr}$}, Discrete Anal. \textbf{2019}, Paper No.~14, 14~pp.
+
+\bibitem{Som26}
+G.~Somlai, \emph{Fuglede's conjecture on cyclic groups of square-free order: The case of rapidly growing prime factors}, preprint (2026), arXiv:2607.26534.
+
+\bibitem{SW26}
+Z.-J. Song and W.-J. Wang, \emph{Fuglede's conjecture holds on $\Z_{p^a q^b}$}, preprint (2026), arXiv:2611.38476.
+
+\bibitem{TZ26}
+H.~Tan and Y.~Zhang, \emph{Fuglede's conjecture for cyclic groups of square-free order}, preprint (2026), arXiv:\allowbreak 2610.02218.
+
+\bibitem{Tao04}
+T.~Tao, \emph{Fuglede's conjecture is false in $5$ and higher dimensions}, Math. Res. Lett. \textbf{11} (2004), no.~2-3, 251--258.
+
+\bibitem{Uya26}
+A.~Uyar, \emph{Fuglede's conjecture on cyclic groups of orders $p^n m$ and $p^n q^a m$: A proof in Lean 4}, preprint (2026), \href{https://doi.org/10.5281/zenodo.25109611}{doi:10.5281/zenodo.25109611}.
+
+\bibitem{Zha24}
+T.~Zhang, \emph{A group ring approach to Fuglede's conjecture in cyclic groups}, Combinatorica \textbf{44} (2024), 393--416 (arXiv:2210.15174).
+
+\end{thebibliography}
+
+\end{document}
