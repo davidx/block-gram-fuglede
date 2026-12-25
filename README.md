@@ -59,7 +59,7 @@ Released under the [MIT License](LICENSE).
 ```bibtex
 @misc{andersen2026blockgram,
   author       = {Andersen, David E.},
-  title        = {Block-Gram Energy Quantization for Fuglede's Conjecture},,
+  title        = {Block-Gram Energy Quantization for Fuglede's Conjecture},
   year         = {2026},
   month        = dec,
   publisher    = {Zenodo},
