@@ -1,5 +1,8 @@
 # Block-Gram Energy Quantization, Odd-Cardinality 2-Power Coordinate Elimination, and Fuglede's Conjecture on $\mathbb{Z}_{p^n 2^a m}$
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25637946.svg)](https://doi.org/10.5281/zenodo.25637946)
+
+
 **Author:** David E. Andersen (December 2026)  
 **Repository:** `https://github.com/davidx/block-gram-fuglede`
 
