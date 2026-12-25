@@ -4,7 +4,8 @@
 
 
 **Author:** David E. Andersen (December 2026)  
-**Repository:** `https://github.com/davidx/block-gram-fuglede`
+**Repository:** `https://github.com/davidx/block-gram-fuglede`  
+**DOI:** [10.5281/zenodo.25637946](https://doi.org/10.5281/zenodo.25637946)
 
 Companion manuscript and zero-dependency Python verification scripts studying fiber decompositions and coordinate elimination for spectral pairs in finite abelian and cyclic product groups $H \times \mathbb{Z}_P$ and $\mathbb{Z}_{b_0} \times \mathbb{Z}_{2^a}$, with applications to Fuglede's spectral-set conjecture on $\mathbb{Z}_{p^n 2^a m}$.
 
@@ -64,6 +65,6 @@ Released under the [MIT License](LICENSE).
   publisher    = {Zenodo},
   version      = {v1.0.0},
   doi          = {10.5281/zenodo.25637946},
-  url          = {[https://doi.org/10.5281/zenodo.25637946](https://doi.org/10.5281/zenodo.25637946)}
+  url          = {https://doi.org/10.5281/zenodo.25637946}
 }
 ```
