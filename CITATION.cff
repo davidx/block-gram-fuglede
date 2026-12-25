@@ -3,7 +3,7 @@ message: "If you use this manuscript or verification suite, please cite it as be
 authors:
   - family-names: "Andersen"
     given-names: "David E."
-title: "Block-Gram Energy Quantization, Odd-Cardinality 2-Power Coordinate Elimination, and Fuglede's Conjecture on Z_{p^n 2^a m}"
+title: "Block-Gram Energy Quantization for Fuglede's Conjecture"
 version: v1.0.0
 doi: 10.5281/zenodo.25637946
 date-released: 2026-12-25
