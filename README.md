@@ -36,6 +36,7 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ```text
 block-gram-fuglede/
+├── CITATION.cff
 ├── LICENSE
 ├── README.md
 ├── SHA256SUMS.txt
@@ -51,3 +52,18 @@ block-gram-fuglede/
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Citation
+
+```bibtex
+@misc{andersen2026blockgram,
+  author       = {Andersen, David E.},
+  title        = {Block-Gram Energy Quantization, Odd-Cardinality 2-Power Coordinate Elimination, and Fuglede's Conjecture on $\mathbb{Z}_{p^n 2^a m}$},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.25637946},
+  url          = {[https://doi.org/10.5281/zenodo.25637946](https://doi.org/10.5281/zenodo.25637946)}
+}
+```
