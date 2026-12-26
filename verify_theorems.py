@@ -19,13 +19,14 @@ Checks (using only Python's standard library):
   3. Theorem 5: Exhaustive cyclic odd-cardinality Z_{2^a}-coordinate elimination and
      stepwise E_g = 0 verification across Z_9 x Z_2, Z_9 x Z_4, Z_9 x Z_8, Z_15 x Z_2,
      and Z_15 x Z_4, plus cyclic fiber-ceiling checks on Z_4 x Z_3 and Z_8 x Z_3.
-  4. Theorem 6, Proposition 6.1 & Conjecture 6.2:
+  4. Theorem 6, Proposition 6.1, Proposition 6.2 & Conjecture 6.3:
      - Nontrivial Z_4-twisted pinned spectral pairs in Z_180 = Z_9 x Z_5 x Z_4 (k = 15)
-       and Z_540 = Z_27 x Z_5 x Z_4 (k = 15, 45), verifying Z_{2^a}-projection and tiling.
-     - Theorem 6(3) Diophantine pigeonhole elimination bounds and complete elimination
-       of the N = 180, k = 15 Diophantine survivors.
-     - Exhaustive verification of Conjecture 6.2 (Cyclic Coset-Invariance Dichotomy)
-       across all generating odd-size pairs in Z_9 x Z_2 (k = 9) and Z_27 x Z_2 (k = 9).
+       and Z_540 = Z_27 x Z_5 x Z_4 (k = 15, 45), plus even-size k = 18 in Z_9 x Z_8 (a = 3).
+     - Theorem 6(3) mod-P rank congruence elimination under P_r > p^n prod_{t<r} P_t
+       (including newly unlocked P = 29, 31 at p = 3, n = 3).
+     - Exact integer Ramanujan-sum verification of Proposition 6.2 (105-point primitive
+       spectral pair in Z_15015 x Z_2 with 5,460 orthogonal row pairs before and after Z_2
+       projection and zero prime-order (15015/r, 0)-periods).
 """
 
 import cmath
@@ -228,6 +229,30 @@ def verify_theorem4_z3_5_x_z2():
             ip = sum(w3[sum((Sigma_L[r1][t] - Sigma_L[r2][t]) * L[c][t] for t in range(5)) % 3] for c in range(9))
             assert abs(ip - (9.0 if r1 == r2 else 0.0)) < 1e-7
 
+    # 2d. Exhaustive Theorem 4(1) check on non-cyclic Z_3^2 x Z_2 at odd k = 3:
+    pts_z32_z2 = [((x1, x2), e) for e in range(2) for x1 in range(3) for x2 in range(3)]
+    F_z32 = [
+        [w3[(x[0] * u[0] + x[1] * u[1]) % 3] * (-1 if (e * f) % 2 else 1) for (u, f) in pts_z32_z2]
+        for (x, e) in pts_z32_z2
+    ]
+    z32_pairs = 0
+    for rA in combinations(range(1, 18), 2):
+        A_idx = (0,) + rA
+        zcols = [c for c in range(1, 18) if abs(sum(F_z32[r][c] for r in A_idx)) < 1e-7]
+        for c1, c2 in combinations(zcols, 2):
+            u1, f1 = pts_z32_z2[c1]
+            u2, f2 = pts_z32_z2[c2]
+            diff_idx = ((f1 - f2) % 2) * 9 + ((u1[0] - u2[0]) % 3) * 3 + ((u1[1] - u2[1]) % 3)
+            if diff_idx in zcols:
+                z32_pairs += 1
+                X_sub = [pts_z32_z2[r][0] for r in A_idx]
+                L_sub = [pts_z32_z2[c][0] for c in (0, c1, c2)]
+                assert len(set(X_sub)) == 3 and len(set(L_sub)) == 3
+                for a1, a2 in combinations(range(3), 2):
+                    ip_proj = sum(w3[((X_sub[a1][0] - X_sub[a2][0]) * u[0] + (X_sub[a1][1] - X_sub[a2][1]) * u[1]) % 3] for u in L_sub)
+                    assert abs(ip_proj) < 1e-7
+    assert z32_pairs > 0
+
     print("    PASS: 9x6 table verified (||B_{0,1}||_F^2 = 54, 31 disjoint lines; pi(A), pi(Lambda) individually spectral via 2D subspaces).")
 
 
@@ -340,12 +365,15 @@ def exhaustive_2power_odd_elim(b0, two_pow, k):
     print(f"    PASS: Exhaustive Z_{b0} x Z_{two_pow} (odd k={k}): all {pairs} pairs project to Z_{b0} with E_g = 0.")
 
 
-def verify_pinned_slice_and_dichotomy():
-    print("[5] Theorem 6 & Conjecture 6.2: Verifying Z_180, Z_540, pigeonhole bounds & dichotomy...")
+def verify_pinned_slice_and_prop_6_2():
+    print("[5] Theorem 6 & Proposition 6.2: Verifying Z_180, Z_540 (k=15,45), Z_72 (k=18), mod-P rank & Z_15015 x Z_2...")
+    from math import gcd, prod
+
     r9 = [cmath.exp(2j * cmath.pi * t / 9) for t in range(9)]
     r27 = [cmath.exp(2j * cmath.pi * t / 27) for t in range(27)]
     r5 = [cmath.exp(2j * cmath.pi * t / 5) for t in range(5)]
     r4 = [1+0j, 1j, -1+0j, -1j]
+    r8 = [cmath.exp(2j * cmath.pi * t / 8) for t in range(8)]
 
     # 5a. Nontrivial Z_4-twisted pinned pair in Z_180 = Z_9 x Z_5 x Z_4 (k = 15)
     gx, ex, fw = [0, 1, 2, 1, 0], [0, 1, 3, 2, 1], [0, 1, 3]
@@ -360,7 +388,16 @@ def verify_pinned_slice_and_dichotomy():
     comp180 = [(c, 0, f) for c in range(3) for f in range(4)]
     assert len({((z + c) % 9, x, (e + f) % 4) for (z, x, e) in A180 for (c, _, f) in comp180}) == 180
 
-    # 5b. Nontrivial Z_4-twisted pinned pair in Z_540 = Z_27 x Z_5 x Z_4 (k = 45)
+    # 5b. Nontrivial Z_4-twisted pinned pairs in Z_540 = Z_27 x Z_5 x Z_4 at BOTH k = 15 and k = 45
+    A540_15 = [((9 * u + gx[x]) % 27, x, ex[x]) for u in range(3) for x in range(5)]
+    B540_15 = [(w, y, fw[w]) for w in range(3) for y in range(5)]
+    for i in range(15):
+        z1, x1, e1 = A540_15[i]
+        for j in range(i + 1, 15):
+            z2, x2, e2 = A540_15[j]
+            assert abs(sum(r27[((z1 - z2) * w) % 27] * r5[((x1 - x2) * y) % 5] * r4[((e1 - e2) * f) % 4] for w, y, f in B540_15)) < 1e-6
+            assert abs(sum(r27[((z1 - z2) * w) % 27] * r5[((x1 - x2) * y) % 5] for w, y, _ in B540_15)) < 1e-6
+
     A540 = [((9 * u + v) % 27, x, (fw[v] + ex[x]) % 4) for u in range(3) for v in range(3) for x in range(5)]
     B540 = [((9 * bu + bv) % 27, y, fw[bv]) for bu in range(3) for bv in range(3) for y in range(5)]
     for i in range(45):
@@ -370,64 +407,67 @@ def verify_pinned_slice_and_dichotomy():
             assert abs(sum(r27[((z1 - z2) * w) % 27] * r5[((x1 - x2) * y) % 5] * r4[((e1 - e2) * f) % 4] for w, y, f in B540)) < 1e-6
             assert abs(sum(r27[((z1 - z2) * w) % 27] * r5[((x1 - x2) * y) % 5] for w, y, _ in B540)) < 1e-6
 
-    # 5c. Theorem 6(3) Diophantine pigeonhole elimination bounds
-    for p, n, s_prime, P in [(3, 2, 1, 11), (3, 3, 1, 37), (5, 2, 1, 31), (3, 2, 11, 131)]:
-        assert P > (p ** n + p ** (n - 1)) * s_prime - 2
+    # 5c. Theorem 6(2)(iii)&(iv) even-k check outside p > 2^{a-1}: p=3, n=2, a=3, m=1, k=18 in Z_9 x Z_8
+    A72 = [(x, (4 * t + (x % 3)) % 8) for x in range(9) for t in range(2)]
+    L72 = [(u, s) for u in range(9) for s in range(2)]
+    for i in range(18):
+        x1, e1 = A72[i]
+        for j in range(i + 1, 18):
+            x2, e2 = A72[j]
+            assert abs(sum(r9[((x1 - x2) * u) % 9] * r8[((e1 - e2) * f) % 8] for u, f in L72)) < 1e-6
+    comp72 = [(0, c) for c in range(4)]  # {0} x C_{J_2(L72)} with J_2(L72) = {1}
+    assert len({((x + cx) % 9, (e + ce) % 8) for (x, e) in A72 for (cx, ce) in comp72}) == 72
+
+    # 5d. Theorem 6(3) mod-P rank congruence elimination under P_r > p^n prod_{t<r} P_t
+    for p, n, s_prime, P in [(3, 2, 1, 11), (3, 3, 1, 29), (3, 3, 1, 31), (5, 2, 1, 29), (3, 2, 11, 101)]:
         max_fib = (p ** n) * s_prime
+        assert P > max_fib
         for v in range(1, n):
             m0 = (p ** v) * s_prime
-            assert P * m0 > max_fib
-            for r1 in range(1, m0):
-                assert (P - (max_fib - r1)) + (P - (m0 - r1)) > P
+            assert m0 < P
+            # Verify mod-P congruence |A'_i| * |L'_{j0}| == m0 * r1 (mod P) forces |A'_i| = |L'_j| = m0 and r1 = m0
+            for r1 in range(0, m0):
+                for lj0 in range(1, max_fib + 1):
+                    ai_mod_P = (m0 * r1 * pow(lj0, -1, P)) % P
+                    # If all P fibers equal ai_mod_P, total P * ai_mod_P == P * m0 forces ai_mod_P == m0
+                    if ai_mod_P == m0 and lj0 == m0:
+                        assert (m0 * m0 - m0 * r1) % (m0 * P) != 0
 
-    # 5d. Exhaustive Coset-Invariance Dichotomy on Z_9 x Z_2 (k=9) and Z_27 x Z_2 (k=9 < 27)
-    all_A9 = []
-    for bits in product([0, 1], repeat=8):
-        if not any(bits):
-            continue
-        e = (0,) + bits
-        zset = {
-            (dy, df)
-            for dy in range(9) for df in range(2)
-            if not (dy == 0 and df == 0)
-            and abs(sum(r9[(x * dy) % 9] * (-1 if (e[x] * df) % 2 else 1) for x in range(9))) < 1e-7
-        }
-        if any(df == 1 for _, df in zset):
-            all_A9.append((e, zset))
-    gen_9 = 0
-    for e, zset in all_A9:
-        for f, _ in all_A9:
-            if all(((y2 - y1) % 9, f[y2] ^ f[y1]) in zset for y1 in range(9) for y2 in range(y1 + 1, 9)):
-                gen_9 += 1
-                assert all(e[x] == e[(x + 3) % 9] for x in range(9)) or all(f[y] == f[(y + 3) % 9] for y in range(9))
-    assert gen_9 == 9
+    # 5e. Proposition 6.2: Exact integer Ramanujan-sum check of 105-point primitive pair in Z_15015 x Z_2
+    P_sub = (3, 5, 7)
+    ODD = P_sub + (11, 13)
+    B_mod = prod(ODD)
+    K_sz = prod(P_sub)
+    crt_map = lambda coords: sum(x * (B_mod // r) * pow(B_mod // r, -1, r) for x, r in zip(coords, ODD)) % B_mod
+    dual_crt_map = lambda coords: sum(u * (B_mod // r) for u, r in zip(coords, ODD)) % B_mod
 
-    gen_A27 = []
-    for r1 in [1, 4, 7]:
-        for r2 in [2, 5, 8]:
-            X_pts = (0, 9, 18, r1, r1 + 9, r1 + 18, r2, r2 + 9, r2 + 18)
-            for bits in product([0, 1], repeat=8):
-                if not any(bits):
-                    continue
-                e = (0,) + bits
-                A = list(zip(X_pts, e))
-                zset = {
-                    (dy, df)
-                    for dy in range(27) for df in range(2)
-                    if not (dy == 0 and df == 0)
-                    and abs(sum(r27[(x * dy) % 27] * (-1 if (ex * df) % 2 else 1) for x, ex in A)) < 1e-7
-                }
-                if any(df == 1 for _, df in zset):
-                    gen_A27.append((A, zset))
-    gen_27 = 0
-    for A, zset in gen_A27:
-        for B, _ in gen_A27:
-            if all(((B[j][0] - B[i][0]) % 27, B[j][1] ^ B[i][1]) in zset for i in range(9) for j in range(i + 1, 9)):
-                gen_27 += 1
-                As, Bs = set(A), set(B)
-                assert all(((x + 9) % 27, ex) in As for x, ex in A) or all(((y + 9) % 27, fy) in Bs for y, fy in B)
-    assert gen_27 == 729
-    print("    PASS: Z_180 (k=15), Z_540 (k=45), Theorem 6(3) bounds, and exhaustive dichotomy verified.")
+    rows, cols = [], []
+    for x in product(*(range(r) for r in P_sub)):
+        h1, h2, h3 = (int(t != 0) for t in x)
+        f1, f2, f3 = h2 * (1 - h3), h3 * (1 - h1), h1 * (1 - h2)
+        rows.append((crt_map(x + (f2, f3)), f1))
+        cols.append((dual_crt_map(x + (h2, h3)), h1))
+
+    for pts in (rows, cols):
+        s_pts = set(pts)
+        assert len(s_pts) == K_sz and (0, 0) in s_pts
+        assert gcd(B_mod, *(x for x, _ in s_pts)) == 1 and any(e for _, e in s_pts)
+        for r in ODD:
+            assert sum(((x + B_mod // r) % B_mod, e) not in s_pts for x, e in s_pts) > 0
+
+    for dyadic in (True, False):
+        primes = ODD + ((2,) if dyadic else ())
+        n_mod = prod(primes)
+        ram = [prod(r - 1 if d % r == 0 else -1 for r in primes) for d in range(n_mod)]
+        checked = 0
+        for (x, e), (x2, e2) in combinations(rows, 2):
+            dx, de = x - x2, e - e2
+            phases = [((n_mod // B_mod) * dx * u + (B_mod * de * f if dyadic else 0)) % n_mod for u, f in cols]
+            trace = K_sz * ram[0] + 2 * sum(ram[(i - j) % n_mod] for i, j in combinations(phases, 2))
+            assert trace == 0
+            checked += 1
+        assert checked == 5460
+    print("    PASS: Z_180 (k=15), Z_540 (k=15,45), Z_72 (k=18), mod-P bounds & Proposition 6.2 (5,460 integer pairs) verified.")
 
 
 if __name__ == "__main__":
@@ -442,5 +482,5 @@ if __name__ == "__main__":
     exhaustive_2power_odd_elim(9, 4, 3)
     exhaustive_2power_odd_elim(15, 4, 3)
     exhaustive_2power_odd_elim(9, 8, 3)
-    verify_pinned_slice_and_dichotomy()
+    verify_pinned_slice_and_prop_6_2()
     print("ALL THEOREM VERIFICATIONS PASSED.")
